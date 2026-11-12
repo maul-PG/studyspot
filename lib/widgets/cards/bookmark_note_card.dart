@@ -11,6 +11,7 @@ class _BookmarkCardColors {
   static const Color textPrimary = Color(0xFF111412);
   static const Color textSecondary = Color(0xFF525954);
   static const Color danger = Color(0xFFA62115);
+  static const Color brandPrimary = Color(0xFF143D2B);
 }
 
 class BookmarkNoteCard extends StatelessWidget {
@@ -136,8 +137,8 @@ class BookmarkNoteCard extends StatelessWidget {
                 child: _buildActionButton(
                   label: 'Buka Detail',
                   textColor: Colors.white,
-                  borderColor: _BookmarkCardColors.textPrimary,
-                  bgColor: _BookmarkCardColors.textPrimary,
+                  borderColor: _BookmarkCardColors.brandPrimary,
+                  bgColor: _BookmarkCardColors.brandPrimary,
                   onTap: onOpenDetail,
                 ),
               ),

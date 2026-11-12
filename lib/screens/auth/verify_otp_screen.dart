@@ -19,20 +19,10 @@ class _OtpColors {
 }
 
 class VerifyOtpScreen extends StatefulWidget {
-  final String email;
-  final String name;
-  final String nim;
-  final String prodi;
-  final String username;
-  final String password;
-
+  final String email, name, nim, prodi, username, password;
   const VerifyOtpScreen({
-    super.key,
-    required this.email,
-    required this.name,
-    required this.nim,
-    required this.prodi,
-    required this.username,
+    super.key, required this.email, required this.name,
+    required this.nim, required this.prodi, required this.username,
     required this.password,
   });
 
@@ -42,8 +32,7 @@ class VerifyOtpScreen extends StatefulWidget {
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   String _enteredOtp = '';
-  bool _isError = false;
-  bool _isLoading = false;
+  bool _isError = false, _isLoading = false;
   int _countdown = 45;
   Timer? _timer;
 
@@ -78,26 +67,16 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     if (_enteredOtp.length == 6 && _enteredOtp != '842999') {
       final newUser = UserModel(
         id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        name: widget.name,
-        nim: widget.nim,
-        prodi: widget.prodi,
-        email: widget.email,
-        username: widget.username,
-        isVerified: true,
+        name: widget.name, nim: widget.nim, prodi: widget.prodi,
+        email: widget.email, username: widget.username, isVerified: true,
       );
       await SessionService.saveCurrentUser(newUser);
       await SessionService.setLoggedIn(true);
       if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const RootScreen()),
-      );
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
     } else {
       if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _isError = true;
-      });
+      setState(() { _isLoading = false; _isError = true; });
     }
   }
 
@@ -105,10 +84,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _OtpColors.canvas,
-      appBar: const TopAppBar(
-        variant: TopAppBarVariant.standardBack,
-        title: 'Verifikasi Akun',
-      ),
+      appBar: const TopAppBar(variant: TopAppBarVariant.standardBack, title: 'Verifikasi Akun'),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -119,8 +95,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: _OtpColors.errBg,
-                    borderRadius: BorderRadius.circular(10),
+                    color: _OtpColors.errBg, borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: _OtpColors.errText),
                   ),
                   child: Row(
@@ -128,10 +103,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                       StudySpotSvgIcons.getIcon(AppIconType.alertCircle, size: 20, color: _OtpColors.errText),
                       const SizedBox(width: 10),
                       const Expanded(
-                        child: Text(
-                          'Kode OTP tidak cocok atau telah kedaluwarsa. Silakan periksa kembali email Anda.',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.errText),
-                        ),
+                        child: Text('Kode OTP tidak cocok atau telah kedaluwarsa. Periksa kembali email Anda.',
+                          style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.errText)),
                       ),
                     ],
                   ),
@@ -141,48 +114,26 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               Row(
                 children: [
                   Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE3F2E9),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                    width: 44, height: 44,
+                    decoration: BoxDecoration(color: const Color(0xFFE7F0EB), borderRadius: BorderRadius.circular(10)),
                     alignment: Alignment.center,
-                    child: StudySpotSvgIcons.getIcon(AppIconType.mail, size: 22, color: const Color(0xFF155E38)),
+                    child: StudySpotSvgIcons.getIcon(AppIconType.mail, size: 22, color: const Color(0xFF143D2B)),
                   ),
                   const SizedBox(width: 14),
-                  const Text(
-                    'Masukkan Kode OTP',
-                    style: TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: _OtpColors.textPrimary,
-                    ),
-                  ),
+                  const Text('Masukkan Kode OTP', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 18, fontWeight: FontWeight.w700, color: _OtpColors.textPrimary)),
                 ],
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Kode verifikasi 6-digit telah dikirimkan ke alamat email kampus Anda:',
-                style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _OtpColors.textSecondary),
-              ),
+              const Text('Kode verifikasi 6-digit telah dikirimkan ke alamat email kampus Anda:', style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _OtpColors.textSecondary)),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: _OtpColors.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _OtpColors.border),
-                ),
+                decoration: BoxDecoration(color: _OtpColors.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: _OtpColors.border)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(widget.email, style: const TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600)),
-                    InkWell(
-                      onTap: () => Navigator.pop(context),
-                      child: const Text('Ubah', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700)),
-                    ),
+                    InkWell(onTap: () => Navigator.pop(context), child: const Text('Ubah', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700))),
                   ],
                 ),
               ),
@@ -196,24 +147,17 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               Center(
                 child: _countdown > 0
                     ? Text('Kirim ulang kode dalam 00:${_countdown.toString().padLeft(2, '0')}', style: const TextStyle(fontFamily: 'Inter', fontSize: 13))
-                    : InkWell(
-                        onTap: _startCountdown,
-                        child: const Text('Kirim Ulang Kode OTP Sekarang', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700)),
-                      ),
+                    : InkWell(onTap: _startCountdown, child: const Text('Kirim Ulang Kode OTP Sekarang', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700))),
               ),
               const SizedBox(height: 24),
               AppButton(
                 text: _isError ? 'Verifikasi Ulang Kode' : 'Verifikasi & Aktifkan Akun',
-                isLoading: _isLoading,
-                onPressed: _handleVerify,
+                isLoading: _isLoading, onPressed: _handleVerify,
               ),
               const SizedBox(height: 16),
               const Center(
-                child: Text(
-                  'Tidak menerima email? Periksa folder spam atau pastikan email kampus aktif.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.textSecondary),
-                ),
+                child: Text('Tidak menerima email? Periksa folder spam atau pastikan email kampus aktif.',
+                  textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.textSecondary)),
               ),
             ],
           ),

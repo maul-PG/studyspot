@@ -73,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           children: [
             const Text(
               'Profil Mahasiswa',
-              style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 20, fontWeight: FontWeight.w700),
+              style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 20, fontWeight: FontWeight.w700, color: _ProfileColors.textPrimary),
             ),
             const SizedBox(height: 14),
             Container(
@@ -90,7 +90,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       const CircleAvatar(
                         radius: 26,
-                        backgroundColor: _ProfileColors.textPrimary,
+                        backgroundColor: Color(0xFF143D2B),
                         child: Text('RM', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
                       ),
                       const SizedBox(width: 14),

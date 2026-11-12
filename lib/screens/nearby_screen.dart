@@ -13,7 +13,7 @@ class _NearbyColors {
   static const Color canvas = Color(0xFFF2F4F0);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color border = Color(0xFFD8DCD6);
-  static const Color highlightBorder = Color(0xFFA8D5BC);
+  static const Color highlightBorder = Color(0xFF143D2B);
   static const Color textPrimary = Color(0xFF111412);
   static const Color textSecondary = Color(0xFF525954);
 }
@@ -52,29 +52,19 @@ class _NearbyScreenState extends State<NearbyScreen> {
     final allSpots = await ApiService.getSpots();
     for (var spot in allSpots) {
       spot.distanceMeters = LocationService.calculateDistanceMeters(
-        startLatitude: _userLat,
-        startLongitude: _userLng,
-        endLatitude: spot.latitude,
-        endLongitude: spot.longitude,
+        startLatitude: _userLat, startLongitude: _userLng,
+        endLatitude: spot.latitude, endLongitude: spot.longitude,
       );
     }
     allSpots.sort((a, b) => (a.distanceMeters ?? 0).compareTo(b.distanceMeters ?? 0));
-
-    if (mounted) {
-      setState(() {
-        _nearbySpots = allSpots;
-        _isLoading = false;
-      });
-    }
+    if (mounted) setState(() { _nearbySpots = allSpots; _isLoading = false; });
   }
 
   List<SpotModel> _getFilteredSpots() {
     if (_selectedRadius == '< 500m Dekat') {
       return _nearbySpots.where((s) => (s.distanceMeters ?? 0) <= 500).toList();
     } else if (_selectedRadius == '500m - 2 km') {
-      return _nearbySpots
-          .where((s) => (s.distanceMeters ?? 0) > 500 && (s.distanceMeters ?? 0) <= 2000)
-          .toList();
+      return _nearbySpots.where((s) => (s.distanceMeters ?? 0) > 500 && (s.distanceMeters ?? 0) <= 2000).toList();
     }
     return _nearbySpots;
   }
@@ -138,17 +128,20 @@ class _NearbyScreenState extends State<NearbyScreen> {
                 ),
               ),
             const SizedBox(height: 14),
-            Row(
-              children: ['Semua Jarak', '< 500m Dekat', '500m - 2 km'].map((r) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: FilterChipItem(
-                    label: r,
-                    isSelected: _selectedRadius == r,
-                    onTap: () => setState(() => _selectedRadius = r),
-                  ),
-                );
-              }).toList(),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: ['Semua Jarak', '< 500m Dekat', '500m - 2 km'].map((r) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChipItem(
+                      label: r,
+                      isSelected: _selectedRadius == r,
+                      onTap: () => setState(() => _selectedRadius = r),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
             const SizedBox(height: 14),
             ...filtered.map((spot) {

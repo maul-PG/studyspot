@@ -6,9 +6,9 @@ class _SpecTagColors {
   static const Color defaultBorder = Color(0xFFD8DCD6);
   static const Color defaultText = Color(0xFF111412);
 
-  static const Color nearbyBg = Color(0xFFE3F2E9);
-  static const Color nearbyBorder = Color(0xFFA8D5BC);
-  static const Color nearbyText = Color(0xFF155E38);
+  static const Color nearbyBg = Color(0xFFE7F0EB);
+  static const Color nearbyBorder = Color(0xFF143D2B);
+  static const Color nearbyText = Color(0xFF143D2B);
 }
 
 class SpecTag extends StatelessWidget {

@@ -45,14 +45,20 @@ class _ProfileSecurityCardState extends State<ProfileSecurityCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Keamanan & Sesi Perangkat',
-            style: TextStyle(
-              fontFamily: 'Plus Jakarta Sans',
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
-              color: _SecurityColors.textPrimary,
-            ),
+          Row(
+            children: [
+              StudySpotSvgIcons.getIcon(AppIconType.lock, size: 16, color: _SecurityColors.textPrimary),
+              const SizedBox(width: 8),
+              const Text(
+                'Keamanan & Sesi Perangkat',
+                style: TextStyle(
+                  fontFamily: 'Plus Jakarta Sans',
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: _SecurityColors.textPrimary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           Row(

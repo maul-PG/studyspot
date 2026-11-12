@@ -4,14 +4,14 @@ import '../icons/studyspot_svg_icons.dart';
 enum AppButtonVariant { primary, outlined, dangerSolid, dangerOutlined }
 
 class _ButtonColors {
-  static const Color primaryBg = Color(0xFF111412);
+  static const Color primaryBg = Color(0xFF143D2B);
   static const Color primaryText = Color(0xFFFFFFFF);
   static const Color outlinedBg = Color(0xFFFFFFFF);
   static const Color outlinedBorder = Color(0xFFD8DCD6);
   static const Color outlinedText = Color(0xFF111412);
   static const Color dangerSolidBg = Color(0xFFA62115);
   static const Color dangerSolidText = Color(0xFFFFFFFF);
-  static const Color dangerOutlinedBg = Color(0xFFFFFFFF);
+  static const Color dangerOutlinedBg = Color(0xFFFDF2F2);
   static const Color dangerOutlinedBorder = Color(0xFFA62115);
   static const Color dangerOutlinedText = Color(0xFFA62115);
   static const Color disabledBg = Color(0xFFE4E7E2);

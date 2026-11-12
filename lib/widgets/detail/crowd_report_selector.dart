@@ -6,12 +6,14 @@ class _CrowdSelectorColors {
   static const Color border = Color(0xFFD8DCD6);
   static const Color textPrimary = Color(0xFF111412);
   static const Color textSecondary = Color(0xFF525954);
-  static const Color sepiActiveBg = Color(0xFFE3F2E9);
-  static const Color sepiBorder = Color(0xFF155E38);
+  static const Color sepiActiveBg = Color(0xFFE7F0EB);
+  static const Color sepiBorder = Color(0xFF143D2B);
   static const Color sedangActiveBg = Color(0xFFFEF3E2);
   static const Color sedangBorder = Color(0xFF8C4700);
   static const Color penuhActiveBg = Color(0xFFFCE8E6);
   static const Color penuhBorder = Color(0xFFA62115);
+  static const Color retestBg = Color(0xFFE7F0EB);
+  static const Color retestColor = Color(0xFF143D2B);
 }
 
 class CrowdReportSelector extends StatelessWidget {
@@ -77,9 +79,9 @@ class CrowdReportSelector extends StatelessWidget {
               height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
-                color: _CrowdSelectorColors.surface,
+                color: _CrowdSelectorColors.retestBg,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: _CrowdSelectorColors.border, width: 1.0),
+                border: Border.all(color: _CrowdSelectorColors.retestColor, width: 1.0),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -91,15 +93,15 @@ class CrowdReportSelector extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   else
-                    StudySpotSvgIcons.getIcon(AppIconType.wifi, size: 16),
+                    StudySpotSvgIcons.getIcon(AppIconType.wifi, size: 16, color: _CrowdSelectorColors.retestColor),
                   const SizedBox(width: 8),
                   Text(
-                    isRetestingSpeed ? 'Mengukur Wi-Fi...' : 'Uji Ulang Speed Wi-Fi di Lokasi',
+                    isRetestingSpeed ? 'Mengukur Wi-Fi...' : 'Uji Ulang Speed Wi-Fi di Lokasi (Radius < 150m)',
                     style: const TextStyle(
                       fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 13,
+                      fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: _CrowdSelectorColors.textPrimary,
+                      color: _CrowdSelectorColors.retestColor,
                     ),
                   ),
                 ],

@@ -65,18 +65,11 @@ class _DetailScreenState extends State<DetailScreen> {
       _bookmarkBox.deleteAt(index);
     } else {
       _bookmarkBox.add(BookmarkSpot(
-        id: _spot!.id,
-        name: _spot!.name,
-        category: _spot!.category,
-        address: _spot!.address,
-        area: _spot!.area,
-        wifiSpeed: _spot!.wifiSpeed,
-        powerOutlets: _spot!.powerOutlets,
-        crowdStatus: _spot!.crowdStatus,
+        id: _spot!.id, name: _spot!.name, category: _spot!.category,
+        address: _spot!.address, area: _spot!.area, wifiSpeed: _spot!.wifiSpeed,
+        powerOutlets: _spot!.powerOutlets, crowdStatus: _spot!.crowdStatus,
         studyNote: 'Kerjakan target belajar di ${_spot!.name}.',
-        savedAt: DateTime.now(),
-        latitude: _spot!.latitude,
-        longitude: _spot!.longitude,
+        savedAt: DateTime.now(), latitude: _spot!.latitude, longitude: _spot!.longitude,
         rating: _spot!.rating,
       ));
     }
@@ -86,11 +79,8 @@ class _DetailScreenState extends State<DetailScreen> {
   Future<void> _handleCrowdUpdate(String newStatus) async {
     if (_spot == null) return;
     final isWithin = LocationService.isWithinRadius(
-      userLat: LocationService.upnLat,
-      userLng: LocationService.upnLng,
-      spotLat: _spot!.latitude,
-      spotLng: _spot!.longitude,
-      radiusMeters: 150.0,
+      userLat: LocationService.upnLat, userLng: LocationService.upnLng,
+      spotLat: _spot!.latitude, spotLng: _spot!.longitude, radiusMeters: 150.0,
     );
     await ApiService.updateCrowdStatus(_spot!.id, newStatus);
     setState(() {
@@ -102,8 +92,7 @@ class _DetailScreenState extends State<DetailScreen> {
           : 'Kondisi di ${_spot!.name} berhasil dicatat sebagai $newStatus.';
     });
     await NotificationService.showInstantNotification(
-      id: 301,
-      title: 'Status Keramaian Diperbarui',
+      id: 301, title: 'Status Keramaian Diperbarui',
       body: 'Kondisi di ${_spot!.name} telah diperbarui menjadi $newStatus.',
     );
   }

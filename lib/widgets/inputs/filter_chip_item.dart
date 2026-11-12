@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class _FilterChipColors {
-  static const Color activeBg = Color(0xFF111412);
+  static const Color activeBg = Color(0xFF143D2B);
   static const Color activeText = Color(0xFFFFFFFF);
   static const Color inactiveBg = Color(0xFFFFFFFF);
   static const Color inactiveBorder = Color(0xFFD8DCD6);

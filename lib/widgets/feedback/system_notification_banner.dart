@@ -4,12 +4,12 @@ import '../icons/studyspot_svg_icons.dart';
 enum BannerNotificationType { immediateCrowd, scheduledReminder }
 
 class _BannerColors {
-  static const Color bannerBg = Color(0xFF111412);
-  static const Color bannerBorder = Color(0xFF383532);
+  static const Color bannerBg = Color(0xFF143D2B);
+  static const Color bannerBorder = Color(0xFF143D2B);
   static const Color textWhite = Color(0xFFFFFFFF);
   static const Color textMuted = Color(0xFFCCD1CC);
-  static const Color greenIconBg = Color(0xFFE3F2E9);
-  static const Color greenIcon = Color(0xFF155E38);
+  static const Color greenIconBg = Color(0xFFE7F0EB);
+  static const Color greenIcon = Color(0xFF143D2B);
   static const Color amberIconBg = Color(0xFFFEF3E2);
   static const Color amberIcon = Color(0xFF8C4700);
 }
