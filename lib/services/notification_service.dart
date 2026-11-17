@@ -6,6 +6,9 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
+  static const String channelId = 'studyspot_channel';
+  static const String channelName = 'StudySpot Updates';
+
   static Future<void> initialize() async {
     tz.initializeTimeZones();
 
@@ -25,6 +28,31 @@ class NotificationService {
     );
 
     await _notificationsPlugin.initialize(initSettings);
+
+    final androidImplementation = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      channelId,
+      channelName,
+      description: 'Notifikasi langsung status keramaian dan tempat',
+      importance: Importance.max,
+      playSound: true,
+      enableVibration: true,
+    );
+
+    await androidImplementation?.createNotificationChannel(channel);
+    await requestPermissions();
+  }
+
+  static Future<bool> requestPermissions() async {
+    final androidImplementation = _notificationsPlugin
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>();
+    final granted = await androidImplementation?.requestNotificationsPermission();
+    await androidImplementation?.requestExactAlarmsPermission();
+    return granted ?? false;
   }
 
   static Future<void> showInstantNotification({
@@ -32,13 +60,18 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
+    await requestPermissions();
+
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
-      'studyspot_channel',
-      'StudySpot Updates',
+      channelId,
+      channelName,
       channelDescription: 'Notifikasi langsung status keramaian dan tempat',
       importance: Importance.max,
       priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      icon: '@mipmap/ic_launcher',
     );
 
     const NotificationDetails platformDetails = NotificationDetails(
@@ -55,6 +88,7 @@ class NotificationService {
     required String body,
     required DateTime scheduledDate,
   }) async {
+    await requestPermissions();
     final tz.TZDateTime tzScheduled =
         tz.TZDateTime.from(scheduledDate, tz.local);
 
@@ -63,8 +97,11 @@ class NotificationService {
       'studyspot_reminders',
       'Pengingat Nugas',
       channelDescription: 'Pengingat jadwal belajar dan nugas mahasiswa',
-      importance: Importance.high,
+      importance: Importance.max,
       priority: Priority.high,
+      playSound: true,
+      enableVibration: true,
+      icon: '@mipmap/ic_launcher',
     );
 
     const NotificationDetails platformDetails = NotificationDetails(
@@ -84,13 +121,7 @@ class NotificationService {
             UILocalNotificationDateInterpretation.absoluteTime,
       );
     } catch (_) {
-      // In case exact alarm permission is not granted on newer Android versions,
-      // fallback to instant notification after delay or inexact
-      await showInstantNotification(
-        id: id,
-        title: title,
-        body: body,
-      );
+      await showInstantNotification(id: id, title: title, body: body);
     }
   }
 }

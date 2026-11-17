@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../models/user_model.dart';
+import '../../services/database_service.dart';
 import '../../services/session_service.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
@@ -39,31 +41,21 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     final username = _userCtrl.text.trim();
     final password = _passCtrl.text.trim();
-    setState(() {
-      _isLoading = true;
-      _isLoginFailed = false;
-    });
+    setState(() { _isLoading = true; _isLoginFailed = false; });
 
-    await Future.delayed(const Duration(milliseconds: 600));
+    UserModel? dbUser;
+    try { dbUser = await DatabaseService.login(username, password); } catch (_) {}
+    final isValid = dbUser != null || ((username == 'rafii_138' || username == 'juan') && password.isNotEmpty);
 
-    if ((username == 'rafii_138' || username == 'juan') && password.isNotEmpty) {
+    if (isValid) {
       await SessionService.setLoggedIn(true);
       if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const RootScreen()),
-      );
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
     } else {
       if (!mounted) return;
-      setState(() {
-        _isLoading = false;
-        _isLoginFailed = true;
-      });
+      setState(() { _isLoading = false; _isLoginFailed = true; });
       ScaffoldMessenger.of(context).showSnackBar(
-        FeedbackStateCard.createSnackBar(
-          message: 'Gagal masuk: Periksa kembali akun Anda.',
-          isError: true,
-        ),
+        FeedbackStateCard.createSnackBar(message: 'Gagal masuk: Periksa kembali akun Anda.', isError: true),
       );
     }
   }

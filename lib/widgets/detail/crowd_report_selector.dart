@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../icons/studyspot_svg_icons.dart';
 
 class _CrowdSelectorColors {
   static const Color surface = Color(0xFFFFFFFF);
@@ -12,22 +11,16 @@ class _CrowdSelectorColors {
   static const Color sedangBorder = Color(0xFF8C4700);
   static const Color penuhActiveBg = Color(0xFFFCE8E6);
   static const Color penuhBorder = Color(0xFFA62115);
-  static const Color retestBg = Color(0xFFE7F0EB);
-  static const Color retestColor = Color(0xFF143D2B);
 }
 
 class CrowdReportSelector extends StatelessWidget {
   final String currentStatus;
   final ValueChanged<String> onStatusSelected;
-  final VoidCallback onRetestWifiSpeed;
-  final bool isRetestingSpeed;
 
   const CrowdReportSelector({
     super.key,
     required this.currentStatus,
     required this.onStatusSelected,
-    required this.onRetestWifiSpeed,
-    this.isRetestingSpeed = false,
   });
 
   @override
@@ -70,43 +63,6 @@ class CrowdReportSelector extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(child: _buildSegment('Penuh', const Color(0xFFA62115))),
             ],
-          ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap: isRetestingSpeed ? null : onRetestWifiSpeed,
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                color: _CrowdSelectorColors.retestBg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: _CrowdSelectorColors.retestColor, width: 1.0),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (isRetestingSpeed)
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  else
-                    StudySpotSvgIcons.getIcon(AppIconType.wifi, size: 16, color: _CrowdSelectorColors.retestColor),
-                  const SizedBox(width: 8),
-                  Text(
-                    isRetestingSpeed ? 'Mengukur Wi-Fi...' : 'Uji Ulang Speed Wi-Fi di Lokasi (Radius < 150m)',
-                    style: const TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: _CrowdSelectorColors.retestColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),

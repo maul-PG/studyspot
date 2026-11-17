@@ -7,14 +7,12 @@ import '../../services/api_service.dart';
 import '../../services/location_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/share_service.dart';
-import '../../services/speed_test_service.dart';
 import '../../widgets/detail/crowd_report_selector.dart';
 import '../../widgets/detail/date_time_reminder_box.dart';
 import '../../widgets/detail/detail_hero_header.dart';
 import '../../widgets/detail/detail_info_card.dart';
 import '../../widgets/detail/facility_spec_matrix.dart';
 import '../../widgets/detail/review_section_box.dart';
-import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/feedback/system_notification_banner.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
@@ -40,7 +38,6 @@ class _DetailScreenState extends State<DetailScreen> {
   late final Box<BookmarkSpot> _bookmarkBox;
   DateTime _reminderDateTime = DateTime.now().add(const Duration(hours: 2));
   bool _isSavingReminder = false;
-  bool _isRetestingWifi = false;
 
   BannerNotificationType? _activeBannerType;
   String _bannerTitle = '';
@@ -95,17 +92,6 @@ class _DetailScreenState extends State<DetailScreen> {
       id: 301, title: 'Status Keramaian Diperbarui',
       body: 'Kondisi di ${_spot!.name} telah diperbarui menjadi $newStatus.',
     );
-  }
-
-  Future<void> _handleRetestSpeed() async {
-    setState(() => _isRetestingWifi = true);
-    final speed = await SpeedTestService.measureSpeed();
-    if (mounted) {
-      setState(() { _spot = _spot!.copyWith(wifiSpeed: speed); _isRetestingWifi = false; });
-      ScaffoldMessenger.of(context).showSnackBar(
-        FeedbackStateCard.createSnackBar(message: 'Speed Wi-Fi berhasil diuji ulang: $speed'),
-      );
-    }
   }
 
   Future<void> _pickDateTime() async {
@@ -189,8 +175,6 @@ class _DetailScreenState extends State<DetailScreen> {
             CrowdReportSelector(
               currentStatus: _spot!.crowdStatus,
               onStatusSelected: _handleCrowdUpdate,
-              onRetestWifiSpeed: _handleRetestSpeed,
-              isRetestingSpeed: _isRetestingWifi,
             ),
             const SizedBox(height: 12),
             DateTimeReminderBox(

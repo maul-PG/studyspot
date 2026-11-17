@@ -87,12 +87,17 @@ class _SpotCardState extends State<SpotCard> {
                     child: Container(
                       width: 44, height: 44, alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _SpotCardColors.surface, shape: BoxShape.circle,
-                        border: Border.all(color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.borderDefault),
+                        color: widget.isBookmarked ? const Color(0xFFE7F0EB) : _SpotCardColors.surface,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.borderDefault,
+                          width: widget.isBookmarked ? 1.5 : 1.0,
+                        ),
                       ),
                       child: StudySpotSvgIcons.getIcon(
                         AppIconType.bookmark, size: 20,
                         color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.textPrimary,
+                        fillColor: widget.isBookmarked ? const Color(0xFF143D2B) : null,
                       ),
                     ),
                   ),

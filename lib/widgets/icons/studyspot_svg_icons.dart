@@ -5,7 +5,8 @@ enum AppIconType {
   home, compass, bookmark, user, wifi, plug, volumeX, clock,
   car, mapPin, plus, search, x, arrowLeft, share2, edit2,
   trash2, logOut, bell, alertCircle, check, checkCircle,
-  refreshCw, fingerprint, eye, eyeOff, mail, key, lock
+  refreshCw, fingerprint, eye, eyeOff, mail, key, lock,
+  whatsapp, telegram, copy
 }
 
 class _IconColors {
@@ -43,11 +44,15 @@ class StudySpotSvgIcons {
     AppIconType.mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
     AppIconType.key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
     AppIconType.lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    AppIconType.whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8.5 9.5a5 5 0 0 0 6 6l1.2-1.2a.7.7 0 0 0 .1-.7l-1-2a.7.7 0 0 0-.8-.4l-1 .3a3.5 3.5 0 0 1-1.8-1.8l.3-1a.7.7 0 0 0-.4-.8L9.1 6.9a.7.7 0 0 0-.7.1L7.3 8.1a1 1 0 0 0-.1.8c.3 1.5 1 2.9 1.3 3.6"/>',
+    AppIconType.telegram: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+    AppIconType.copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   };
 
   static Widget getIcon(
     AppIconType type, {
     Color? color,
+    Color? fillColor,
     double size = 20,
     double strokeWidth = 1.75,
   }) {
@@ -57,8 +62,11 @@ class StudySpotSvgIcons {
         .toRadixString(16)
         .padLeft(8, '0')
         .substring(2);
+    final fillVal = fillColor != null
+        ? '#${fillColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}'
+        : 'none';
 
-    final svgString = '''<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" viewBox="0 0 24 24" fill="none" stroke="#$hexColor" stroke-width="$strokeWidth" stroke-linecap="round" stroke-linejoin="round">$path</svg>''';
+    final svgString = '''<svg xmlns="http://www.w3.org/2000/svg" width="$size" height="$size" viewBox="0 0 24 24" fill="$fillVal" stroke="#$hexColor" stroke-width="$strokeWidth" stroke-linecap="round" stroke-linejoin="round">$path</svg>''';
 
     return SvgPicture.string(
       svgString,

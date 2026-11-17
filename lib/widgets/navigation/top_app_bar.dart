@@ -64,13 +64,13 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: preferredSize.height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      color: Colors.transparent,
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        height: preferredSize.height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        color: Colors.transparent,
+        alignment: Alignment.center,
         child: _buildContent(context),
       ),
     );
@@ -171,6 +171,7 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                       AppIconType.bookmark,
                       size: 20,
                       color: isBookmarked ? const Color(0xFF143D2B) : null,
+                      fillColor: isBookmarked ? const Color(0xFF143D2B) : null,
                     ),
                   ),
                   const SizedBox(width: 8),
