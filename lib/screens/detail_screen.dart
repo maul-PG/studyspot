@@ -161,7 +161,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 body: _bannerBody,
                 onDismiss: () => setState(() => _activeBannerType = null),
               ),
-            DetailHeroHeader(crowdStatus: _spot!.crowdStatus),
+            DetailHeroHeader(crowdStatus: _spot!.crowdStatus, imageUrl: _spot!.imageUrl),
             const SizedBox(height: 12),
             DetailInfoCard(
               name: _spot!.name,

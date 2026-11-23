@@ -2,37 +2,56 @@ import 'package:flutter/material.dart';
 import '../badges/crowd_badge.dart';
 import '../cards/architectural_grid_painter.dart';
 
-class _HeroColors {
-  static const Color gridBg = Color(0xFFF9FAF8);
-  static const Color border = Color(0xFFD8DCD6);
-}
-
 class DetailHeroHeader extends StatelessWidget {
   final String crowdStatus;
+  final String? imageUrl;
 
-  const DetailHeroHeader({super.key, required this.crowdStatus});
+  const DetailHeroHeader({
+    super.key,
+    required this.crowdStatus,
+    this.imageUrl,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 180,
+      height: 190,
       decoration: BoxDecoration(
-        color: _HeroColors.gridBg,
+        color: const Color(0xFFF9FAF8),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _HeroColors.border),
+        border: Border.all(color: const Color(0xFFD8DCD6)),
       ),
-      child: CustomPaint(
-        painter: const ArchitecturalGridPainter(),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: CrowdBadge(
-              status: crowdStatus,
-              customLabel: 'Status: $crowdStatus (<30% Terisi)',
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const CustomPaint(painter: ArchitecturalGridPainter()),
+          if (imageUrl != null && imageUrl!.isNotEmpty)
+            Image.network(
+              imageUrl!,
+              fit: BoxFit.cover,
+              cacheWidth: 800,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0x66000000), Colors.transparent, Color(0x4D000000)],
+              ),
             ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: CrowdBadge(
+                status: crowdStatus,
+                customLabel: 'Status Kapasitas: $crowdStatus',
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

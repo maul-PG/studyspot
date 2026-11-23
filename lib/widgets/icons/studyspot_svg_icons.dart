@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 enum AppIconType {
   home, compass, bookmark, user, wifi, plug, volumeX, clock,
-  car, mapPin, plus, search, x, arrowLeft, share2, edit2,
+  car, mapPin, plus, search, x, arrowLeft, arrowUp, share2, edit2,
   trash2, logOut, bell, alertCircle, check, checkCircle,
   refreshCw, fingerprint, eye, eyeOff, mail, key, lock,
   whatsapp, telegram, copy
@@ -29,6 +29,7 @@ class StudySpotSvgIcons {
     AppIconType.search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     AppIconType.x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     AppIconType.arrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    AppIconType.arrowUp: '<path d="m18 15-6-6-6 6"/>',
     AppIconType.share2: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
     AppIconType.edit2: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
     AppIconType.trash2: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',

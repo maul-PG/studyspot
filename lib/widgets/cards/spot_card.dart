@@ -67,105 +67,122 @@ class _SpotCardState extends State<SpotCard> {
   }
 
   Widget _buildHeader() {
-    return Container(
-      height: 156, width: double.infinity, color: _SpotCardColors.gridBg,
-      child: CustomPaint(
-        painter: const ArchitecturalGridPainter(lineColor: _SpotCardColors.gridLine),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  CrowdBadge(status: widget.spot.crowdStatus),
-                  InkWell(
-                    onTap: widget.onBookmarkToggle,
-                    borderRadius: BorderRadius.circular(22),
-                    child: Container(
-                      width: 44, height: 44, alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: widget.isBookmarked ? const Color(0xFFE7F0EB) : _SpotCardColors.surface,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.borderDefault,
-                          width: widget.isBookmarked ? 1.5 : 1.0,
+    return SizedBox(
+      height: 156,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            color: _SpotCardColors.gridBg,
+            child: const CustomPaint(painter: ArchitecturalGridPainter(lineColor: _SpotCardColors.gridLine)),
+          ),
+          if (widget.spot.imageUrl.isNotEmpty)
+            Image.network(
+              widget.spot.imageUrl,
+              fit: BoxFit.cover,
+              cacheWidth: 600,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              loadingBuilder: (ctx, child, progress) => progress == null ? child : const SizedBox.shrink(),
+            ),
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0x61000000), Colors.transparent, Color(0x73000000)],
+                stops: [0.0, 0.5, 1.0],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    CrowdBadge(status: widget.spot.crowdStatus),
+                    InkWell(
+                      onTap: widget.onBookmarkToggle,
+                      borderRadius: BorderRadius.circular(22),
+                      child: Container(
+                        width: 40, height: 40, alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: widget.isBookmarked ? const Color(0xFFE7F0EB) : _SpotCardColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.borderDefault),
+                        ),
+                        child: StudySpotSvgIcons.getIcon(
+                          AppIconType.bookmark, size: 18,
+                          color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.textPrimary,
+                          fillColor: widget.isBookmarked ? const Color(0xFF143D2B) : null,
                         ),
                       ),
-                      child: StudySpotSvgIcons.getIcon(
-                        AppIconType.bookmark, size: 20,
-                        color: widget.isBookmarked ? const Color(0xFF143D2B) : _SpotCardColors.textPrimary,
-                        fillColor: widget.isBookmarked ? const Color(0xFF143D2B) : null,
-                      ),
                     ),
-                  ),
-                ],
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _SpotCardColors.surface, borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: _SpotCardColors.borderDefault),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    StudySpotSvgIcons.getIcon(AppIconType.bookmark, size: 12),
-                    const SizedBox(width: 4),
-                    Text('${widget.spot.rating} (${widget.spot.reviewCount} ulasan)',
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: _SpotCardColors.textPrimary)),
                   ],
                 ),
-              ),
-            ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: _SpotCardColors.surface, borderRadius: BorderRadius.circular(6)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          StudySpotSvgIcons.getIcon(AppIconType.bookmark, size: 12),
+                          const SizedBox(width: 4),
+                          Text('${widget.spot.rating} (${widget.spot.reviewCount} ulasan)',
+                            style: const TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w600, color: _SpotCardColors.textPrimary)),
+                        ],
+                      ),
+                    ),
+                    if (widget.spot.area.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(6)),
+                        child: Text(widget.spot.area, style: const TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white)),
+                      ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildBody(bool isNearby) {
-    String distStr = '180m Dekat';
-    if (widget.spot.distanceMeters != null) {
-      distStr = widget.spot.distanceMeters! < 1000
-          ? '${widget.spot.distanceMeters!.round()}m Dekat'
-          : '${(widget.spot.distanceMeters! / 1000).toStringAsFixed(1)} km';
-    }
-
     return Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(widget.spot.name,
-                  style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16, fontWeight: FontWeight.w700, color: _SpotCardColors.textPrimary),
-                  overflow: TextOverflow.ellipsis),
+                child: Text(
+                  widget.spot.name,
+                  style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16.5, fontWeight: FontWeight.w700, color: _SpotCardColors.textPrimary),
+                ),
               ),
               const SizedBox(width: 8),
-              Text(widget.spot.category == 'Coworking' ? 'Coworking Space' : widget.spot.category,
-                style: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w500, color: _SpotCardColors.textSecondary)),
+              SpecTag(label: widget.spot.category, isNearbyHighlight: isNearby),
             ],
           ),
           const SizedBox(height: 4),
-          Text(widget.spot.address,
-            style: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _SpotCardColors.textSecondary),
-            maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 10),
+          Text(widget.spot.address, maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _SpotCardColors.textSecondary)),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 6, runSpacing: 6,
             children: [
-              SpecTag(label: widget.spot.wifiSpeed, icon: AppIconType.wifi),
-              SpecTag(label: widget.spot.powerOutlets, icon: AppIconType.plug),
-              if (isNearby)
-                SpecTag(label: distStr, icon: AppIconType.mapPin, isNearbyHighlight: true)
-              else
-                SpecTag(label: widget.spot.area),
+              SpecTag(icon: AppIconType.wifi, label: widget.spot.wifiSpeed),
+              SpecTag(icon: AppIconType.plug, label: widget.spot.powerOutlets),
+              SpecTag(icon: AppIconType.clock, label: widget.spot.openingHours),
             ],
           ),
         ],

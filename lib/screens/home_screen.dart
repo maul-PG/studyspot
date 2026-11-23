@@ -7,21 +7,20 @@ import '../../services/api_service.dart';
 import '../../services/session_service.dart';
 import '../../widgets/cards/spot_card.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
+import '../../widgets/home/back_to_top_button.dart';
+import '../../widgets/home/home_area_tabs.dart';
+import '../../widgets/home/home_hero_carousel.dart';
+import '../../widgets/home/home_smart_filters.dart';
+import '../../widgets/home/interactive_map_sheet.dart';
+import '../../widgets/home/random_spot_dialog.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_text_field.dart';
-import '../../widgets/inputs/filter_chip_item.dart';
 import '../../widgets/navigation/top_app_bar.dart';
 import 'add_spot_screen.dart';
 import 'detail_screen.dart';
 
-class _HomeColors {
-  static const Color canvas = Color(0xFFF2F4F0);
-  static const Color textMuted = Color(0xFF8A918B);
-}
-
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onNavigateToTab;
-
   const HomeScreen({super.key, this.onNavigateToTab});
 
   @override
@@ -29,174 +28,140 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchController = TextEditingController();
-  String _selectedCategory = 'Semua';
+  final TextEditingController _searchCtrl = TextEditingController();
+  final ScrollController _scrollCtrl = ScrollController();
   List<SpotModel> _spots = [];
-  bool _isLoading = true;
+  bool _isLoading = true, _showBackToTop = false;
+  String? _smartFilter;
+  String _selectedArea = 'Semua';
   UserModel? _user;
   late final Box<BookmarkSpot> _bookmarkBox;
-
-  final List<String> _categories = ['Semua', 'Kafe', 'Coworking', 'Perpus'];
 
   @override
   void initState() {
     super.initState();
     _bookmarkBox = Hive.box<BookmarkSpot>('bookmarks');
-    _loadUser();
-    _fetchSpots();
+    _scrollCtrl.addListener(() {
+      final show = _scrollCtrl.offset > 280;
+      if (show != _showBackToTop) setState(() => _showBackToTop = show);
+    });
+    _loadInitialData();
   }
 
-  Future<void> _loadUser() async {
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    _scrollCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadInitialData() async {
     final user = await SessionService.getCurrentUser();
-    if (mounted) setState(() => _user = user);
+    final spots = await ApiService.getSpots();
+    if (mounted) setState(() { _user = user; _spots = spots; _isLoading = false; });
   }
 
-  Future<void> _fetchSpots() async {
-    setState(() => _isLoading = true);
-    final spots = await ApiService.getSpots(
-      category: _selectedCategory,
-      search: _searchController.text.trim(),
-    );
-    if (mounted) {
-      setState(() {
-        _spots = spots;
-        _isLoading = false;
-      });
-    }
+  List<SpotModel> _getFiltered() {
+    final q = _searchCtrl.text.trim().toLowerCase();
+    return _spots.where((s) {
+      if (q.isNotEmpty && !s.name.toLowerCase().contains(q) && !s.address.toLowerCase().contains(q)) return false;
+      if (_selectedArea != 'Semua' && !s.area.toLowerCase().contains(_selectedArea.toLowerCase())) return false;
+      if (_smartFilter == 'sepi' && s.crowdStatus.toLowerCase() != 'sepi') return false;
+      if (_smartFilter == 'colokan' && !s.powerOutlets.toLowerCase().contains('meja')) return false;
+      if (_smartFilter == 'wifi' && !(s.wifiSpeed.contains('8') || s.wifiSpeed.contains('10') || s.wifiSpeed.contains('50'))) return false;
+      if (_smartFilter == '24jam' && !s.openingHours.toLowerCase().contains('24')) return false;
+      return true;
+    }).toList();
   }
 
-  void _onCategorySelected(String cat) {
-    setState(() => _selectedCategory = cat);
-    _fetchSpots();
+  void _openDetail(int id) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(spotId: id)));
+    _loadInitialData();
   }
 
   void _toggleBookmark(SpotModel spot) {
-    final existingIndex = _bookmarkBox.values.toList().indexWhere((b) => b.id == spot.id);
-    if (existingIndex != -1) {
-      _bookmarkBox.deleteAt(existingIndex);
+    final idx = _bookmarkBox.values.toList().indexWhere((b) => b.id == spot.id);
+    if (idx != -1) {
+      _bookmarkBox.deleteAt(idx);
     } else {
-      final newBookmark = BookmarkSpot(
-        id: spot.id,
-        name: spot.name,
-        category: spot.category,
-        address: spot.address,
-        area: spot.area,
-        wifiSpeed: spot.wifiSpeed,
-        powerOutlets: spot.powerOutlets,
-        crowdStatus: spot.crowdStatus,
-        studyNote: 'Kerjakan tugas di ${spot.name}.',
-        savedAt: DateTime.now(),
-        latitude: spot.latitude,
-        longitude: spot.longitude,
-        rating: spot.rating,
-      );
-      _bookmarkBox.add(newBookmark);
+      _bookmarkBox.add(BookmarkSpot(
+        id: spot.id, name: spot.name, category: spot.category, address: spot.address,
+        area: spot.area, wifiSpeed: spot.wifiSpeed, powerOutlets: spot.powerOutlets,
+        crowdStatus: spot.crowdStatus, studyNote: 'Tugas di ${spot.name}', savedAt: DateTime.now(),
+        latitude: spot.latitude, longitude: spot.longitude, rating: spot.rating,
+      ));
     }
     setState(() {});
   }
 
-  bool _isBookmarked(int spotId) {
-    return _bookmarkBox.values.any((b) => b.id == spotId);
+  Widget _buildActionRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => RandomSpotDialog.show(context, _spots, _openDetail),
+              icon: StudySpotSvgIcons.getIcon(AppIconType.compass, size: 16, color: const Color(0xFF143D2B)),
+              label: const Text('Pilihkan Tempat', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF143D2B))),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white, side: const BorderSide(color: Color(0xFF143D2B)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 10),
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          OutlinedButton.icon(
+            onPressed: () => InteractiveMapSheet.show(context, _spots, _openDetail),
+            icon: StudySpotSvgIcons.getIcon(AppIconType.mapPin, size: 16, color: const Color(0xFF111412)),
+            label: const Text('Peta', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF111412))),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white, side: const BorderSide(color: Color(0xFFD8DCD6)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final userName = _user?.name ?? "Rafi'i Maulana";
-    final userProdi = _user?.prodi ?? 'Sistem Informasi';
+    final filtered = _getFiltered();
+    final user = _user ?? SessionService.defaultUser;
 
     return Scaffold(
-      backgroundColor: _HomeColors.canvas,
+      backgroundColor: const Color(0xFFF2F4F0),
+      floatingActionButton: BackToTopButton(isVisible: _showBackToTop, scrollController: _scrollCtrl),
       appBar: TopAppBar(
         variant: TopAppBarVariant.homeHeader,
-        title: 'Halo, $userName',
-        subtitle: '$userProdi • UPN Veteran Yogyakarta',
+        title: 'Halo, ${user.name}',
+        subtitle: '${user.prodi} • UPN Veteran Yogyakarta',
         onActionAdd: () async {
-          final res = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AddSpotScreen()),
-          );
-          if (res == true) _fetchSpots();
+          final res = await Navigator.push(context, MaterialPageRoute(builder: (_) => const AddSpotScreen()));
+          if (res == true) _loadInitialData();
         },
       ),
       body: RefreshIndicator(
-        onRefresh: _fetchSpots,
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          children: [
-            AppTextField(
-              controller: _searchController,
-              hint: 'Cari nama kafe, Seturan, Condongcatur...',
-              prefixIcon: AppIconType.search,
-              suffixIcon: _searchController.text.isNotEmpty
-                  ? InkWell(
-                      onTap: () {
-                        _searchController.clear();
-                        _fetchSpots();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: StudySpotSvgIcons.getIcon(
-                          AppIconType.x,
-                          size: 16,
-                          color: _HomeColors.textMuted,
-                        ),
-                      ),
-                    )
-                  : null,
-              onChanged: (_) => _fetchSpots(),
-            ),
-            const SizedBox(height: 12),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _categories.map((cat) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterChipItem(
-                      label: cat,
-                      isSelected: _selectedCategory == cat,
-                      onTap: () => _onCategorySelected(cat),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (_isLoading)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            else if (_spots.isEmpty)
-              FeedbackStateCard(
-                type: FeedbackType.emptySearch,
-                onAction: () {
-                  _searchController.clear();
-                  _selectedCategory = 'Semua';
-                  _fetchSpots();
+        onRefresh: _loadInitialData,
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+            : ListView.builder(
+                controller: _scrollCtrl,
+                itemCount: filtered.isEmpty ? 6 : filtered.length + 5,
+                itemBuilder: (context, i) {
+                  if (i == 0) return Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 10), child: AppTextField(controller: _searchCtrl, hint: 'Cari kafe, Seturan, Condongcatur...', prefixIcon: AppIconType.search, onChanged: (_) => setState(() {})));
+                  if (i == 1) return Padding(padding: const EdgeInsets.only(bottom: 12), child: _buildActionRow());
+                  if (i == 2) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeHeroCarousel(spots: _spots, onSelectSpot: _openDetail));
+                  if (i == 3) return Padding(padding: const EdgeInsets.only(bottom: 8), child: HomeSmartFilters(activeFilter: _smartFilter, onFilterSelected: (f) => setState(() => _smartFilter = f)));
+                  if (i == 4) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeAreaTabs(selectedArea: _selectedArea, onAreaChanged: (a) => setState(() => _selectedArea = a)));
+                  if (filtered.isEmpty) return FeedbackStateCard(type: FeedbackType.emptySearch, onAction: () => setState(() { _searchCtrl.clear(); _smartFilter = null; _selectedArea = 'Semua'; }));
+                  final spot = filtered[i - 5];
+                  return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SpotCard(spot: spot, isBookmarked: _bookmarkBox.values.any((b) => b.id == spot.id), onTap: () => _openDetail(spot.id), onBookmarkToggle: () => _toggleBookmark(spot)));
                 },
-              )
-            else
-              ..._spots.map((spot) {
-                return SpotCard(
-                  spot: spot,
-                  isBookmarked: _isBookmarked(spot.id),
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => DetailScreen(spotId: spot.id),
-                      ),
-                    );
-                    _fetchSpots();
-                  },
-                  onBookmarkToggle: () => _toggleBookmark(spot),
-                );
-              }),
-          ],
-        ),
+              ),
       ),
     );
   }
