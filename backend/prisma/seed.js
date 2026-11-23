@@ -1,138 +1,121 @@
-require('dotenv').config();
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcryptjs');
+const fs = require("fs");
+const path = require("path");
+const { PrismaClient } = require("@prisma/client");
+const bcrypt = require("bcryptjs");
 
 const prisma = new PrismaClient();
 
-const initialSpots = [
-  {
-    name: 'Ekologi Desk & Coffee',
-    category: 'Coworking',
-    address: 'Jl. Pandean Sari Blok IV No.10A, Condongcatur',
-    area: 'Condongcatur',
-    latitude: -7.75982,
-    longitude: 110.40915,
-    wifi_speed: '85 Mbps',
-    power_outlets: 'Tiap Meja',
-    noise_level: 'Zona Tenang (<45dB)',
-    musholla: 'Lantai 2 Terpisah',
-    parking_fee: 'Gratis Mahasiswa',
-    opening_hours: '08:00 - 24:00 WIB',
-    crowd_status: 'Sepi',
-  },
-  {
-    name: 'Perpustakaan Pusat UPN Veteran',
-    category: 'Perpus',
-    address: 'Jl. SWK 104 Ringroad Utara, Condongcatur',
-    area: 'Condongcatur',
-    latitude: -7.76180,
-    longitude: 110.40820,
-    wifi_speed: '120 Mbps',
-    power_outlets: 'Lantai 2',
-    noise_level: 'Sangat Hening (<35dB)',
-    musholla: 'Tersedia Lengkap',
-    parking_fee: 'Gratis Mahasiswa',
-    opening_hours: '07:30 - 18:00 WIB',
-    crowd_status: 'Sedang',
-  },
-  {
-    name: 'Antologi Collaboractive Space',
-    category: 'Coworking',
-    address: 'Jl. Tawangsari Gg. Gayamsari II No.9B, Caturtunggal',
-    area: 'Caturtunggal',
-    latitude: -7.77123,
-    longitude: 110.38914,
-    wifi_speed: '90 Mbps',
-    power_outlets: 'Tiap Meja',
-    noise_level: 'Zona Diskusi Santai',
-    musholla: 'Tersedia Lantai 1',
-    parking_fee: 'Rp 2.000',
-    opening_hours: '09:00 - 22:00 WIB',
-    crowd_status: 'Sepi',
-  },
-  {
-    name: 'Couvee Kaliurang',
-    category: 'Kafe',
-    address: 'Jl. Kaliurang KM 5.2, Caturtunggal, Depok, Sleman',
-    area: 'Kaliurang',
-    latitude: -7.76510,
-    longitude: 110.38310,
-    wifi_speed: '75 Mbps',
-    power_outlets: 'Banyak Stopkontak',
-    noise_level: 'Zona Kafe Musik Pelan',
-    musholla: 'Tersedia Terpisah',
-    parking_fee: 'Gratis Mahasiswa',
-    opening_hours: '08:00 - 00:00 WIB',
-    crowd_status: 'Sedang',
-  },
-  {
-    name: 'Loko Coffee Shop',
-    category: 'Kafe',
-    address: 'Jl. Ps. Kembang, Sosromenduran, Gedong Tengen',
-    area: 'Malioboro',
-    latitude: -7.78920,
-    longitude: 110.36450,
-    wifi_speed: '65 Mbps',
-    power_outlets: 'Area Tertentu',
-    noise_level: 'Zona Kafe Ramai',
-    musholla: 'Tersedia di Stasiun',
-    parking_fee: 'Rp 3.000',
-    opening_hours: '24 Jam Nonstop',
-    crowd_status: 'Penuh',
-  },
-];
+async function seedUsers() {
+  const password = await bcrypt.hash("password123", 10);
+  const users = [
+    {
+      name: "Rafi'i Maulana",
+      nim: "124240138",
+      prodi: "Sistem Informasi",
+      email: "rafii.124240138@student.upnyk.ac.id",
+      username: "rafii",
+      password,
+      isVerified: true,
+    },
+    {
+      name: "Juan Titisan",
+      nim: "124240147",
+      prodi: "Sistem Informasi",
+      email: "juan.124240147@student.upnyk.ac.id",
+      username: "juan",
+      password,
+      isVerified: true,
+    },
+    {
+      name: "Budi Doremi",
+      nim: "124240001",
+      prodi: "Informatika",
+      email: "budi@student.upnyk.ac.id",
+      username: "budi123",
+      password,
+      isVerified: true,
+    },
+  ];
+
+  for (const u of users) {
+    await prisma.user.upsert({
+      where: { username: u.username },
+      update: {},
+      create: u,
+    });
+  }
+}
+
+async function seedSpots() {
+  const jsonPath = path.join(__dirname, "../data/spots_dataset.json");
+  const dataset = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+
+  const records = dataset.map((item) => ({
+    name: item.name,
+    category: item.category,
+    address: item.address,
+    area: item.area,
+    latitude: item.latitude,
+    longitude: item.longitude,
+    wifiSpeed: item.wifiSpeed,
+    powerOutlets: item.powerOutlets,
+    noiseLevel: item.noiseLevel,
+    musholla: item.musholla,
+    parkingFee: item.parkingFee,
+    openingHours: item.openingHours,
+    crowdStatus: item.crowdStatus,
+    imageUrl: item.imageUrl,
+    priceRange: item.priceRange,
+  }));
+
+  await prisma.spot.createMany({ data: records });
+}
+
+async function seedSampleActivity() {
+  const user = await prisma.user.findFirst({ where: { username: "rafii" } });
+  const spots = await prisma.spot.findMany({ take: 5, orderBy: { id: "asc" } });
+
+  if (!user || !spots.length) return;
+
+  const reviews = spots.map((s) => ({
+    rating: 5,
+    comment: `Tempat nugas ${s.name} nyaman sekali, stopkontak banyak dan Wi-Fi stabil.`,
+    userId: user.id,
+    spotId: s.id,
+  }));
+
+  const crowdReports = spots.map((s) => ({
+    spotId: s.id,
+    status: s.crowdStatus,
+    wifiSpeedMeasured: s.wifiSpeed,
+    userId: user.id,
+  }));
+
+  await prisma.review.createMany({ data: reviews });
+  await prisma.crowdReport.createMany({ data: crowdReports });
+}
 
 async function main() {
-  console.log('[Seed] Checking Supabase database...');
+  console.log("Memulai proses seeding database StudySpot...");
+  await prisma.crowdReport.deleteMany();
+  await prisma.review.deleteMany();
+  await prisma.spot.deleteMany();
 
-  const count = await prisma.spot.count();
-  if (count === 0) {
-    console.log('[Seed] Seeding spots into Supabase...');
-    for (const spot of initialSpots) {
-      await prisma.spot.create({ data: spot });
-    }
-    console.log('[Seed] 5 spots seeded successfully.');
-  } else {
-    console.log(`[Seed] Supabase already has ${count} spots.`);
-  }
+  await seedUsers();
+  console.log("Users demo berhasil di-seed.");
 
-  const userCount = await prisma.user.count();
-  if (userCount === 0) {
-    console.log('[Seed] Seeding student users...');
-    const passwordHash = await bcrypt.hash('password123', 10);
+  await seedSpots();
+  console.log("98 Tempat nugas dari dataset .xlsx berhasil di-seed.");
 
-    await prisma.user.create({
-      data: {
-        name: 'Juan Titisan',
-        nim: '124240147',
-        prodi: 'Sistem Informasi',
-        email: '124240147@upnyk.ac.id',
-        username: 'juan',
-        password: passwordHash,
-        is_verified: true,
-      },
-    });
+  await seedSampleActivity();
+  console.log("Ulasan dan laporan keramaian awal berhasil dibuat.");
 
-    await prisma.user.create({
-      data: {
-        name: "Rafi'i Maulana",
-        nim: '124240138',
-        prodi: 'Sistem Informasi',
-        email: '124240138@upnyk.ac.id',
-        username: 'rafii_138',
-        password: passwordHash,
-        is_verified: true,
-      },
-    });
-    console.log('[Seed] 2 student users seeded successfully.');
-  } else {
-    console.log(`[Seed] Supabase already has ${userCount} users.`);
-  }
+  console.log("Seeding selesai dengan sukses!");
 }
 
 main()
   .catch((e) => {
-    console.error('[Seed Error]', e);
+    console.error("Gagal melakukan seed:", e);
     process.exit(1);
   })
   .finally(async () => {

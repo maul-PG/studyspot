@@ -1,77 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
-
 model User {
-  id             Int           @id @default(autoincrement())
-  name           String        @db.VarChar(100)
-  nim            String        @unique @db.VarChar(20)
-  prodi          String        @default("Sistem Informasi") @db.VarChar(100)
-  email          String        @unique @db.VarChar(120)
-  username       String        @unique @db.VarChar(50)
-  password       String        @db.Text
-  is_verified    Boolean       @default(false)
-  otp_code       String?       @db.VarChar(6)
-  otp_expires_at DateTime?     @db.Timestamp(6)
-  created_at     DateTime      @default(now()) @db.Timestamp(6)
-  reviews        Review[]
-  crowd_reports  CrowdReport[]
+  id           Int           @id @default(autoincrement())
+  name         String
+  nim          String        @unique
+  prodi        String        @default("Sistem Informasi")
+  email        String        @unique
+  username     String        @unique
+  password     String
+  isVerified   Boolean       @default(false) @map("is_verified")
+  otpCode      String?       @map("otp_code")
+  otpExpiresAt DateTime?     @map("otp_expires_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  reviews      Review[]
+  crowdReports CrowdReport[]
 
   @@map("users")
 }
 
 model Spot {
-  id            Int           @id @default(autoincrement())
-  name          String        @db.VarChar(120)
-  category      String        @db.VarChar(40)
-  address       String        @db.Text
-  area          String        @default("Condongcatur") @db.VarChar(60)
-  latitude      Float
-  longitude     Float
-  wifi_speed    String        @db.VarChar(40)
-  power_outlets String        @db.VarChar(60)
-  noise_level   String        @default("Zona Tenang (<45dB)") @db.VarChar(60)
-  musholla      String        @default("Lantai 2 Terpisah") @db.VarChar(60)
-  parking_fee   String        @default("Gratis Mahasiswa") @db.VarChar(60)
-  opening_hours String        @default("08:00 - 24:00 WIB") @db.VarChar(50)
-  crowd_status  String        @default("Sepi") @db.VarChar(20)
-  image_url     String?       @db.Text
-  updated_at    DateTime      @updatedAt @db.Timestamp(6)
-  created_at    DateTime      @default(now()) @db.Timestamp(6)
-  reviews       Review[]
-  crowd_reports CrowdReport[]
+  id           Int           @id @default(autoincrement())
+  name         String
+  category     String
+  address      String
+  area         String        @default("Sleman") @map("area")
+  latitude     Float
+  longitude    Float
+  wifiSpeed    String        @map("wifi_speed")
+  powerOutlets String        @map("power_outlets")
+  noiseLevel   String        @default("Tenang (Zona Belajar)") @map("noise_level")
+  musholla     String        @default("Tersedia Bersih") @map("musholla")
+  parkingFee   String        @default("Motor Rp 2.000") @map("parking_fee")
+  openingHours String        @default("08:00 - 24:00 WIB") @map("opening_hours")
+  crowdStatus  String        @default("Sepi") @map("crowd_status")
+  imageUrl     String        @map("image_url")
+  priceRange   String?       @default("~Rp 20.000/orang") @map("price_range")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+
+  reviews      Review[]
+  crowdReports CrowdReport[]
 
   @@map("spots")
 }
 
 model Review {
-  id         Int      @id @default(autoincrement())
-  rating     Int
-  comment    String   @db.Text
-  user_id    Int?
-  user       User?    @relation(fields: [user_id], references: [id])
-  spot_id    Int
-  spot       Spot     @relation(fields: [spot_id], references: [id])
-  created_at DateTime @default(now()) @db.Timestamp(6)
+  id        Int      @id @default(autoincrement())
+  rating    Int
+  comment   String
+  userId    Int?     @map("user_id")
+  spotId    Int      @map("spot_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  spot      Spot     @relation(fields: [spotId], references: [id], onDelete: Cascade)
 
   @@map("reviews")
 }
 
 model CrowdReport {
-  id                  Int      @id @default(autoincrement())
-  status              String   @db.VarChar(20)
-  wifi_speed_measured String?  @db.VarChar(40)
-  user_id             Int?
-  user                User?    @relation(fields: [user_id], references: [id])
-  spot_id             Int
-  spot                Spot     @relation(fields: [spot_id], references: [id])
-  reported_at         DateTime @default(now()) @db.Timestamp(6)
+  id                 Int      @id @default(autoincrement())
+  status             String
+  wifiSpeedMeasured  String?  @map("wifi_speed_measured")
+  userId             Int?     @map("user_id")
+  spotId             Int      @map("spot_id")
+  reportedAt         DateTime @default(now()) @map("reported_at")
+
+  user               User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  spot               Spot     @relation(fields: [spotId], references: [id], onDelete: Cascade)
 
   @@map("crowd_reports")
 }

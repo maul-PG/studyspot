@@ -1,0 +1,37 @@
+require("dotenv").config();
+const express = require("express");
+const cors = require("cors");
+const apiRoutes = require("./routes/api.routes");
+const { notFoundHandler, errorHandler } = require("./middlewares/error.middleware");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "StudySpot API v1.0.0 is running",
+    endpoints: {
+      auth: "/api/auth",
+      spots: "/api/spots",
+      health: "/api/health",
+    },
+  });
+});
+
+app.use("/api", apiRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`StudySpot API server listening on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
