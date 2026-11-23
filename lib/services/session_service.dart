@@ -7,6 +7,7 @@ class SessionService {
   static const String _keyCurrentUser = 'currentUser';
   static const String _keySavedAccounts = 'savedAccounts';
   static const String _keyBiometricEnabled = 'biometricEnabled';
+  static const String _keyToken = 'authToken';
 
   static Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
@@ -16,6 +17,16 @@ class SessionService {
   static Future<void> setLoggedIn(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyLoginData, value);
+  }
+
+  static Future<String> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_keyToken) ?? '';
+  }
+
+  static Future<void> saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyToken, token);
   }
 
   static Future<bool> isBiometricEnabled() async {
@@ -75,6 +86,7 @@ class SessionService {
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyLoginData, false);
+    await prefs.remove(_keyToken);
   }
 
   static final UserModel defaultUser = UserModel(
@@ -82,8 +94,8 @@ class SessionService {
     name: "Rafi'i Maulana",
     nim: '124240138',
     prodi: 'Sistem Informasi',
-    email: 'juan.124240147@student.upnyk.ac.id',
-    username: 'rafii_138',
+    email: 'rafii.124240138@student.upnyk.ac.id',
+    username: 'rafii',
     isVerified: true,
   );
 
@@ -91,8 +103,8 @@ class SessionService {
     id: 2,
     name: 'Juan Titisan',
     nim: '124240147',
-    prodi: 'Informatika',
-    email: 'juan.titisan@student.upnyk.ac.id',
+    prodi: 'Sistem Informasi',
+    email: 'juan.124240147@student.upnyk.ac.id',
     username: 'juan',
     isVerified: true,
   );

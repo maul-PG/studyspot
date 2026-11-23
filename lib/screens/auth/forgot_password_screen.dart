@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
+import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/inputs/app_text_field.dart';
@@ -37,16 +39,25 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (text.isEmpty) return;
 
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 500));
+    final res = await ApiService.forgotPassword(text);
+    if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (!mounted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ResetPasswordScreen(identifier: text),
-      ),
-    );
+    if (res['success'] == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ResetPasswordScreen(identifier: text),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        FeedbackStateCard.createSnackBar(
+          message: res['message']?.toString() ?? 'Akun atau email tidak ditemukan.',
+          isError: true,
+        ),
+      );
+    }
   }
 
   @override

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
+import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/inputs/app_text_field.dart';
 import '../../widgets/navigation/top_app_bar.dart';
@@ -21,20 +23,13 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final TextEditingController _nameController =
-      TextEditingController(text: 'Juan Titisan');
-  final TextEditingController _nimController =
-      TextEditingController(text: '124240147');
-  final TextEditingController _prodiController =
-      TextEditingController(text: 'Sistem Informasi');
-  final TextEditingController _emailController =
-      TextEditingController(text: 'juan.124240147@student.upnyk.ac.id');
-  final TextEditingController _usernameController =
-      TextEditingController(text: 'juan');
-  final TextEditingController _passwordController =
-      TextEditingController(text: 'password123');
-
-  final bool _isLoading = false;
+  final TextEditingController _nameController = TextEditingController(text: 'Juan Titisan');
+  final TextEditingController _nimController = TextEditingController(text: '124240147');
+  final TextEditingController _prodiController = TextEditingController(text: 'Sistem Informasi');
+  final TextEditingController _emailController = TextEditingController(text: 'juan.124240147@student.upnyk.ac.id');
+  final TextEditingController _usernameController = TextEditingController(text: 'juan');
+  final TextEditingController _passwordController = TextEditingController(text: 'password123');
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -47,23 +42,48 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  Future<void> _handleRegister() async {
+    final name = _nameController.text.trim();
+    final nim = _nimController.text.trim();
+    final prodi = _prodiController.text.trim();
     final email = _emailController.text.trim();
-    if (email.isEmpty) return;
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => VerifyOtpScreen(
-          email: email,
-          name: _nameController.text.trim(),
-          nim: _nimController.text.trim(),
-          prodi: _prodiController.text.trim(),
-          username: _usernameController.text.trim(),
-          password: _passwordController.text.trim(),
+    if (name.isEmpty || email.isEmpty || username.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        FeedbackStateCard.createSnackBar(message: 'Harap lengkapi semua kolom wajib.', isError: true),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+    final res = await ApiService.register({
+      'name': name,
+      'nim': nim,
+      'prodi': prodi,
+      'email': email,
+      'username': username,
+      'password': password,
+    });
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (res['success'] == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => VerifyOtpScreen(email: email),
         ),
-      ),
-    );
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        FeedbackStateCard.createSnackBar(
+          message: res['message']?.toString() ?? 'Pendaftaran gagal.',
+          isError: true,
+        ),
+      );
+    }
   }
 
   @override
@@ -88,10 +108,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 child: Column(
                   children: [
-                    AppTextField(
-                      label: 'Nama Lengkap',
-                      controller: _nameController,
-                    ),
+                    AppTextField(label: 'Nama Lengkap', controller: _nameController),
                     const SizedBox(height: 12),
                     AppTextField(
                       label: 'Nomor Induk Mahasiswa (NIM)',
@@ -99,10 +116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       keyboardType: TextInputType.number,
                     ),
                     const SizedBox(height: 12),
-                    AppTextField(
-                      label: 'Program Studi',
-                      controller: _prodiController,
-                    ),
+                    AppTextField(label: 'Program Studi', controller: _prodiController),
                     const SizedBox(height: 12),
                     AppTextField(
                       label: 'Email Mahasiswa (UPN "Veteran" Yogyakarta)',
@@ -110,10 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 12),
-                    AppTextField(
-                      label: 'Username',
-                      controller: _usernameController,
-                    ),
+                    AppTextField(label: 'Username', controller: _usernameController),
                     const SizedBox(height: 12),
                     AppTextField(
                       label: 'Password',
@@ -135,11 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   const Text(
                     'Sudah punya akun? ',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 13,
-                      color: _RegisterColors.textSecondary,
-                    ),
+                    style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _RegisterColors.textSecondary),
                   ),
                   InkWell(
                     onTap: () {

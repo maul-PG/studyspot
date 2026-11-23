@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
+import '../../services/api_service.dart';
 import '../../services/session_service.dart';
 import '../../widgets/cards/saved_session_card.dart';
+import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/inputs/app_text_field.dart';
@@ -21,7 +23,6 @@ class _SavedColors {
 
 class SavedSessionLoginScreen extends StatefulWidget {
   final UserModel initialUser;
-
   const SavedSessionLoginScreen({super.key, required this.initialUser});
 
   @override
@@ -30,8 +31,7 @@ class SavedSessionLoginScreen extends StatefulWidget {
 
 class _SavedSessionLoginScreenState extends State<SavedSessionLoginScreen> {
   late UserModel _currentUser;
-  final TextEditingController _passwordController =
-      TextEditingController(text: 'password123');
+  final TextEditingController _passwordController = TextEditingController(text: 'password123');
   bool _isLoading = false;
   bool _isBiometricEnabled = true;
   List<UserModel> _savedAccounts = [];
@@ -46,32 +46,36 @@ class _SavedSessionLoginScreenState extends State<SavedSessionLoginScreen> {
   Future<void> _loadSessionInfo() async {
     final bio = await SessionService.isBiometricEnabled();
     final accounts = await SessionService.getSavedAccounts();
-    if (mounted) {
-      setState(() {
-        _isBiometricEnabled = bio;
-        _savedAccounts = accounts;
-      });
+    if (mounted) setState(() { _isBiometricEnabled = bio; _savedAccounts = accounts; });
+  }
+
+  Future<void> _handlePasswordLogin() async {
+    final pass = _passwordController.text.trim();
+    if (pass.isEmpty) return;
+
+    setState(() => _isLoading = true);
+    final res = await ApiService.login(_currentUser.username, pass);
+    if (!mounted) return;
+
+    if (res['success'] == true) {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
+    } else {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        FeedbackStateCard.createSnackBar(message: res['message']?.toString() ?? 'Kata sandi tidak sesuai.', isError: true),
+      );
     }
   }
 
-  Future<void> _handleQuickLogin() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 500));
+  Future<void> _handleBiometricSuccess() async {
     await SessionService.setLoggedIn(true);
     await SessionService.saveCurrentUser(_currentUser);
     if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const RootScreen()),
-    );
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
   }
 
   void _openBiometricSheet() {
-    BiometricTriggerSheet.show(
-      context,
-      onSuccess: _handleQuickLogin,
-      onUsePassword: () {},
-    );
+    BiometricTriggerSheet.show(context, onSuccess: _handleBiometricSuccess, onUsePassword: () {});
   }
 
   void _openSwitchAccountSheet() {
@@ -79,23 +83,13 @@ class _SavedSessionLoginScreenState extends State<SavedSessionLoginScreen> {
       context,
       accounts: _savedAccounts,
       activeUser: _currentUser,
-      onSelectAccount: (user) {
-        setState(() => _currentUser = user);
-      },
-      onLoginNewAccount: () {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-      },
+      onSelectAccount: (user) => setState(() => _currentUser = user),
+      onLoginNewAccount: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen())),
       onClearSessions: () async {
         await SessionService.removeSavedAccounts();
         await SessionService.setLoggedIn(false);
         if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
       },
     );
   }
@@ -111,96 +105,40 @@ class _SavedSessionLoginScreenState extends State<SavedSessionLoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 12),
-              const StudySpotLogo(
-                stage: LogoStage.lockup,
-                size: 38,
-                isHorizontal: true,
-              ),
+              const StudySpotLogo(stage: LogoStage.lockup, size: 38, isHorizontal: true),
               const SizedBox(height: 28),
-              const Text(
-                'Selamat Datang Kembali',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: _SavedColors.textPrimary,
-                ),
-              ),
+              const Text('Selamat Datang Kembali', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 22, fontWeight: FontWeight.w700, color: _SavedColors.textPrimary)),
               const SizedBox(height: 4),
-              const Text(
-                'Sesi aktif ditemukan di perangkat ini. Silakan konfirmasi akun untuk masuk.',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: _SavedColors.textSecondary,
-                  height: 1.4,
-                ),
-              ),
+              const Text('Sesi aktif ditemukan di perangkat ini. Silakan konfirmasi akun untuk masuk.',
+                style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _SavedColors.textSecondary, height: 1.4)),
               const SizedBox(height: 20),
-              SavedSessionCard(
-                user: _currentUser,
-                isBiometricEnabled: _isBiometricEnabled,
-                onSwitchAccount: _openSwitchAccountSheet,
-              ),
+              SavedSessionCard(user: _currentUser, isBiometricEnabled: _isBiometricEnabled, onSwitchAccount: _openSwitchAccountSheet),
               const SizedBox(height: 20),
               AppTextField(
                 label: 'Kata Sandi',
                 labelTrailing: InkWell(
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ForgotPasswordScreen(),
-                      ),
-                    );
-                  },
-                  child: const Text(
-                    'Lupa Kata Sandi?',
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12.5,
-                      color: _SavedColors.textSecondary,
-                    ),
-                  ),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                  child: const Text('Lupa Kata Sandi?', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _SavedColors.textSecondary)),
                 ),
                 controller: _passwordController,
                 isPassword: true,
                 prefixIcon: AppIconType.lock,
               ),
               const SizedBox(height: 16),
-              AppButton(
-                text: 'Masuk Cepat',
-                isLoading: _isLoading,
-                onPressed: _handleQuickLogin,
-              ),
+              AppButton(text: 'Masuk Cepat', isLoading: _isLoading, onPressed: _handlePasswordLogin),
               const SizedBox(height: 20),
               Row(
                 children: const [
                   Expanded(child: Divider(color: _SavedColors.dividerLine)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      'ATAU MASUK DENGAN',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: _SavedColors.textSecondary,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
+                    child: Text('ATAU MASUK DENGAN', style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w600, color: _SavedColors.textSecondary, letterSpacing: 0.5)),
                   ),
                   Expanded(child: Divider(color: _SavedColors.dividerLine)),
                 ],
               ),
               const SizedBox(height: 20),
-              AppButton(
-                text: 'Gunakan Biometrik Sidik Jari',
-                variant: AppButtonVariant.outlined,
-                icon: AppIconType.fingerprint,
-                onPressed: _openBiometricSheet,
-              ),
+              AppButton(text: 'Gunakan Biometrik Sidik Jari', variant: AppButtonVariant.outlined, icon: AppIconType.fingerprint, onPressed: _openBiometricSheet),
             ],
           ),
         ),

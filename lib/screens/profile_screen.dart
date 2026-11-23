@@ -65,6 +65,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final user = _user ?? SessionService.defaultUser;
     final box = Hive.box<BookmarkSpot>('bookmarks');
 
+    final initials = user.name
+        .split(' ')
+        .where((s) => s.isNotEmpty)
+        .take(2)
+        .map((s) => s[0].toUpperCase())
+        .join();
+
     return Scaffold(
       backgroundColor: _ProfileColors.canvas,
       body: SafeArea(
@@ -88,10 +95,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Row(
                     children: [
-                      const CircleAvatar(
+                      CircleAvatar(
                         radius: 26,
-                        backgroundColor: Color(0xFF143D2B),
-                        child: Text('RM', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white)),
+                        backgroundColor: const Color(0xFF143D2B),
+                        child: Text(
+                          initials.isNotEmpty ? initials : 'SS',
+                          style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/user_model.dart';
+import '../../services/api_service.dart';
 import '../../services/session_service.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/inputs/app_button.dart';
@@ -61,16 +62,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (_currentUser == null) return;
     setState(() => _isLoading = true);
 
-    final updated = _currentUser!.copyWith(
-      name: _nameController.text.trim(),
-      prodi: _prodiController.text.trim(),
-      username: _usernameController.text.trim(),
+    final name = _nameController.text.trim();
+    final prodi = _prodiController.text.trim();
+    final username = _usernameController.text.trim();
+    final newPass = _newPassController.text.trim();
+
+    final updated = _currentUser!.copyWith(name: name, prodi: prodi, username: username);
+
+    await ApiService.updateProfile(
+      id: _currentUser!.id,
+      name: name,
+      prodi: prodi,
+      username: username,
+      password: newPass.isNotEmpty ? newPass : null,
     );
 
     await SessionService.saveCurrentUser(updated);
+    if (!mounted) return;
     setState(() => _isLoading = false);
 
-    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       FeedbackStateCard.createSnackBar(message: 'Profil mahasiswa berhasil diperbarui!'),
     );
@@ -79,6 +89,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final initials = (_currentUser?.name ?? 'RM')
+        .split(' ')
+        .where((s) => s.isNotEmpty)
+        .take(2)
+        .map((s) => s[0].toUpperCase())
+        .join();
+
     return Scaffold(
       backgroundColor: _EditProfileColors.canvas,
       appBar: const TopAppBar(
@@ -99,13 +116,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               children: [
                 Center(
                   child: Column(
-                    children: const [
+                    children: [
                       CircleAvatar(
                         radius: 36,
                         backgroundColor: _EditProfileColors.textPrimary,
                         child: Text(
-                          'RM',
-                          style: TextStyle(
+                          initials.isNotEmpty ? initials : 'SS',
+                          style: const TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
@@ -113,9 +130,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Ganti Foto Profil',
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Foto Profil Akun Mahasiswa',
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 12,
@@ -127,26 +144,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                AppTextField(
-                  label: 'Nama Lengkap',
-                  controller: _nameController,
-                ),
+                AppTextField(label: 'Nama Lengkap', controller: _nameController),
                 const SizedBox(height: 12),
-                AppTextField(
-                  label: 'Nomor Induk Mahasiswa',
-                  controller: _nimController,
-                  isReadOnly: true,
-                ),
+                AppTextField(label: 'Nomor Induk Mahasiswa', controller: _nimController, isReadOnly: true),
                 const SizedBox(height: 12),
-                AppTextField(
-                  label: 'Program Studi',
-                  controller: _prodiController,
-                ),
+                AppTextField(label: 'Program Studi', controller: _prodiController),
                 const SizedBox(height: 12),
-                AppTextField(
-                  label: 'Username',
-                  controller: _usernameController,
-                ),
+                AppTextField(label: 'Username', controller: _usernameController),
                 const SizedBox(height: 12),
                 AppTextField(
                   label: 'Password Baru (Opsional)',

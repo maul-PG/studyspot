@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
-import '../../services/session_service.dart';
+import '../../services/api_service.dart';
+import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/inputs/otp_digit_input_row.dart';
@@ -19,12 +19,8 @@ class _OtpColors {
 }
 
 class VerifyOtpScreen extends StatefulWidget {
-  final String email, name, nim, prodi, username, password;
-  const VerifyOtpScreen({
-    super.key, required this.email, required this.name,
-    required this.nim, required this.prodi, required this.username,
-    required this.password,
-  });
+  final String email;
+  const VerifyOtpScreen({super.key, required this.email});
 
   @override
   State<VerifyOtpScreen> createState() => _VerifyOtpScreenState();
@@ -32,7 +28,8 @@ class VerifyOtpScreen extends StatefulWidget {
 
 class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   String _enteredOtp = '';
-  bool _isError = false, _isLoading = false;
+  bool _isError = false;
+  bool _isLoading = false;
   int _countdown = 45;
   Timer? _timer;
 
@@ -61,23 +58,35 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   }
 
   Future<void> _handleVerify() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 600));
+    if (_enteredOtp.length != 6) return;
+    setState(() { _isLoading = true; _isError = false; });
 
-    if (_enteredOtp.length == 6 && _enteredOtp != '842999') {
-      final newUser = UserModel(
-        id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        name: widget.name, nim: widget.nim, prodi: widget.prodi,
-        email: widget.email, username: widget.username, isVerified: true,
-      );
-      await SessionService.saveCurrentUser(newUser);
-      await SessionService.setLoggedIn(true);
-      if (!mounted) return;
+    final res = await ApiService.verifyOtp(email: widget.email, otpCode: _enteredOtp);
+    if (!mounted) return;
+
+    if (res['success'] == true) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
     } else {
-      if (!mounted) return;
       setState(() { _isLoading = false; _isError = true; });
+      ScaffoldMessenger.of(context).showSnackBar(
+        FeedbackStateCard.createSnackBar(
+          message: res['message']?.toString() ?? 'Kode OTP tidak cocok atau telah kedaluwarsa.',
+          isError: true,
+        ),
+      );
     }
+  }
+
+  Future<void> _handleResend() async {
+    _startCountdown();
+    final ok = await ApiService.resendOtp(widget.email);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      FeedbackStateCard.createSnackBar(
+        message: ok ? 'Kode OTP baru telah dikirimkan ke email Anda.' : 'Gagal mengirim ulang kode OTP.',
+        isError: !ok,
+      ),
+    );
   }
 
   @override
@@ -94,17 +103,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
               if (_isError) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: _OtpColors.errBg, borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: _OtpColors.errText),
-                  ),
+                  decoration: BoxDecoration(color: _OtpColors.errBg, borderRadius: BorderRadius.circular(10), border: Border.all(color: _OtpColors.errText)),
                   child: Row(
                     children: [
                       StudySpotSvgIcons.getIcon(AppIconType.alertCircle, size: 20, color: _OtpColors.errText),
                       const SizedBox(width: 10),
                       const Expanded(
-                        child: Text('Kode OTP tidak cocok atau telah kedaluwarsa. Periksa kembali email Anda.',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.errText)),
+                        child: Text('Kode OTP tidak cocok atau kedaluwarsa. Cek kembali email Anda.', style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.errText)),
                       ),
                     ],
                   ),
@@ -138,26 +143,18 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              OtpDigitInputRow(
-                isError: _isError,
-                onChanged: (val) => setState(() => _enteredOtp = val),
-                onCompleted: (_) => _handleVerify(),
-              ),
+              OtpDigitInputRow(isError: _isError, onChanged: (v) => setState(() => _enteredOtp = v), onCompleted: (_) => _handleVerify()),
               const SizedBox(height: 16),
               Center(
                 child: _countdown > 0
                     ? Text('Kirim ulang kode dalam 00:${_countdown.toString().padLeft(2, '0')}', style: const TextStyle(fontFamily: 'Inter', fontSize: 13))
-                    : InkWell(onTap: _startCountdown, child: const Text('Kirim Ulang Kode OTP Sekarang', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700))),
+                    : InkWell(onTap: _handleResend, child: const Text('Kirim Ulang Kode OTP Sekarang', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w700))),
               ),
               const SizedBox(height: 24),
-              AppButton(
-                text: _isError ? 'Verifikasi Ulang Kode' : 'Verifikasi & Aktifkan Akun',
-                isLoading: _isLoading, onPressed: _handleVerify,
-              ),
+              AppButton(text: _isError ? 'Verifikasi Ulang Kode' : 'Verifikasi & Aktifkan Akun', isLoading: _isLoading, onPressed: _handleVerify),
               const SizedBox(height: 16),
               const Center(
-                child: Text('Tidak menerima email? Periksa folder spam atau pastikan email kampus aktif.',
-                  textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.textSecondary)),
+                child: Text('Tidak menerima email? Periksa folder spam atau pastikan email kampus aktif.', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _OtpColors.textSecondary)),
               ),
             ],
           ),

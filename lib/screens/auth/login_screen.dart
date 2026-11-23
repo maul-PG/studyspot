@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../models/user_model.dart';
-import '../../services/database_service.dart';
-import '../../services/session_service.dart';
+import '../../services/api_service.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
@@ -30,6 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passCtrl = TextEditingController(text: 'password123');
   bool _isLoginFailed = false;
   bool _isLoading = false;
+  String _errorMessage = 'Username atau password yang Anda masukkan salah.';
 
   @override
   void dispose() {
@@ -41,21 +40,22 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     final username = _userCtrl.text.trim();
     final password = _passCtrl.text.trim();
+    if (username.isEmpty || password.isEmpty) return;
+
     setState(() { _isLoading = true; _isLoginFailed = false; });
+    final res = await ApiService.login(username, password);
+    if (!mounted) return;
 
-    UserModel? dbUser;
-    try { dbUser = await DatabaseService.login(username, password); } catch (_) {}
-    final isValid = dbUser != null || ((username == 'rafii_138' || username == 'juan') && password.isNotEmpty);
-
-    if (isValid) {
-      await SessionService.setLoggedIn(true);
-      if (!mounted) return;
+    if (res['success'] == true) {
       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RootScreen()));
     } else {
-      if (!mounted) return;
-      setState(() { _isLoading = false; _isLoginFailed = true; });
+      setState(() {
+        _isLoading = false;
+        _isLoginFailed = true;
+        _errorMessage = res['message']?.toString() ?? 'Gagal masuk: Periksa akun Anda.';
+      });
       ScaffoldMessenger.of(context).showSnackBar(
-        FeedbackStateCard.createSnackBar(message: 'Gagal masuk: Periksa kembali akun Anda.', isError: true),
+        FeedbackStateCard.createSnackBar(message: _errorMessage, isError: true),
       );
     }
   }
@@ -73,40 +73,20 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 12),
               const Text(
                 'StudySpot',
-                style: TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: _LoginColors.textPrimary,
-                  letterSpacing: -0.5,
-                ),
+                style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 26, fontWeight: FontWeight.w700, color: _LoginColors.textPrimary, letterSpacing: -0.5),
               ),
               const SizedBox(height: 4),
               const Text(
                 'Direktori Ruang Belajar & Pantau Kapasitas Real-Time Yogyakarta',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 13.5,
-                  color: _LoginColors.textSecondary,
-                  height: 1.4,
-                ),
+                style: TextStyle(fontFamily: 'Inter', fontSize: 13.5, color: _LoginColors.textSecondary, height: 1.4),
               ),
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: _LoginColors.surface,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: _LoginColors.border),
-                ),
+                decoration: BoxDecoration(color: _LoginColors.surface, borderRadius: BorderRadius.circular(6), border: Border.all(color: _LoginColors.border)),
                 child: const Text(
                   'UPN Veteran Yogyakarta • Sistem Informasi 2024',
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w500,
-                    color: _LoginColors.textSecondary,
-                  ),
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 11.5, fontWeight: FontWeight.w500, color: _LoginColors.textSecondary),
                 ),
               ),
               const SizedBox(height: 20),
@@ -115,48 +95,26 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: BoxDecoration(
                   color: _LoginColors.surface,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: _isLoginFailed ? const Color(0xFFA62115) : _LoginColors.border,
-                    width: _isLoginFailed ? 1.5 : 1.0,
-                  ),
+                  border: Border.all(color: _isLoginFailed ? const Color(0xFFA62115) : _LoginColors.border, width: _isLoginFailed ? 1.5 : 1.0),
                 ),
                 child: Column(
                   children: [
-                    AppTextField(
-                      label: 'Nama Pengguna',
-                      controller: _userCtrl,
-                      prefixIcon: AppIconType.user,
-                      isError: _isLoginFailed,
-                    ),
+                    AppTextField(label: 'Nama Pengguna', controller: _userCtrl, prefixIcon: AppIconType.user, isError: _isLoginFailed),
                     const SizedBox(height: 14),
                     AppTextField(
                       label: 'Kata Sandi',
                       labelTrailing: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
-                          );
-                        },
-                        child: const Text(
-                          'Lupa Kata Sandi?',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 12.5),
-                        ),
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ForgotPasswordScreen())),
+                        child: const Text('Lupa Kata Sandi?', style: TextStyle(fontFamily: 'Inter', fontSize: 12.5)),
                       ),
                       controller: _passCtrl,
                       isPassword: true,
                       prefixIcon: AppIconType.lock,
                       isError: _isLoginFailed,
-                      errorText: _isLoginFailed
-                          ? 'Username atau password yang Anda masukkan salah.'
-                          : null,
+                      errorText: _isLoginFailed ? _errorMessage : null,
                     ),
                     const SizedBox(height: 18),
-                    AppButton(
-                      text: 'Masuk ke Aplikasi',
-                      isLoading: _isLoading,
-                      onPressed: _handleLogin,
-                    ),
+                    AppButton(text: 'Masuk ke Aplikasi', isLoading: _isLoading, onPressed: _handleLogin),
                   ],
                 ),
               ),
@@ -164,34 +122,18 @@ class _LoginScreenState extends State<LoginScreen> {
               AppButton(
                 text: 'Daftar Akun Mahasiswa',
                 variant: AppButtonVariant.outlined,
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const RegisterScreen()),
-                  );
-                },
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RegisterScreen())),
               ),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9F7),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _LoginColors.border),
-                ),
+                decoration: BoxDecoration(color: const Color(0xFFF8F9F7), borderRadius: BorderRadius.circular(8), border: Border.all(color: _LoginColors.border)),
                 child: Row(
                   children: [
-                    StudySpotSvgIcons.getIcon(
-                      AppIconType.check,
-                      size: 16,
-                      color: const Color(0xFF155E38),
-                    ),
+                    StudySpotSvgIcons.getIcon(AppIconType.check, size: 16, color: const Color(0xFF155E38)),
                     const SizedBox(width: 8),
                     const Expanded(
-                      child: Text(
-                        'Sesi masuk tersimpan aman di perangkat ini.',
-                        style: TextStyle(fontFamily: 'Inter', fontSize: 12),
-                      ),
+                      child: Text('Sesi masuk tersimpan aman di perangkat ini.', style: TextStyle(fontFamily: 'Inter', fontSize: 12)),
                     ),
                   ],
                 ),
