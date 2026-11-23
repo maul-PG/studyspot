@@ -11,7 +11,6 @@ class _RootColors {
 
 class RootScreen extends StatefulWidget {
   final int initialTab;
-
   const RootScreen({super.key, this.initialTab = 0});
 
   @override
@@ -20,26 +19,29 @@ class RootScreen extends StatefulWidget {
 
 class _RootScreenState extends State<RootScreen> {
   late int _currentIndex;
+  final Set<int> _loadedTabs = {};
 
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialTab;
+    _loadedTabs.add(_currentIndex);
   }
 
   void _onTabSelected(int index) {
     setState(() {
       _currentIndex = index;
+      _loadedTabs.add(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> screens = [
-      HomeScreen(onNavigateToTab: _onTabSelected),
-      NearbyScreen(onNavigateToTab: _onTabSelected),
-      const BookmarkScreen(),
-      ProfileScreen(onNavigateToTab: _onTabSelected),
+    final screens = [
+      _loadedTabs.contains(0) ? HomeScreen(onNavigateToTab: _onTabSelected) : const SizedBox.shrink(),
+      _loadedTabs.contains(1) ? NearbyScreen(onNavigateToTab: _onTabSelected) : const SizedBox.shrink(),
+      _loadedTabs.contains(2) ? const BookmarkScreen() : const SizedBox.shrink(),
+      _loadedTabs.contains(3) ? ProfileScreen(onNavigateToTab: _onTabSelected) : const SizedBox.shrink(),
     ];
 
     return Scaffold(

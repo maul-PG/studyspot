@@ -81,6 +81,7 @@ class _SpotCardState extends State<SpotCard> {
             Image.network(
               widget.spot.imageUrl,
               fit: BoxFit.cover,
+              gaplessPlayback: true,
               cacheWidth: 600,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               loadingBuilder: (ctx, child, progress) => progress == null ? child : const SizedBox.shrink(),

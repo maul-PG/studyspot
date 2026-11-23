@@ -82,6 +82,7 @@ class HomeHeroCarousel extends StatelessWidget {
                               Image.network(
                                 spot.imageUrl,
                                 fit: BoxFit.cover,
+                                gaplessPlayback: true,
                                 cacheWidth: 500,
                                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                               ),

@@ -42,12 +42,6 @@ class _NearbyScreenState extends State<NearbyScreen> {
 
   Future<void> _refreshLocation() async {
     setState(() => _isLoading = true);
-    final pos = await LocationService.getCurrentPosition();
-    if (pos != null) {
-      _userLat = pos.latitude;
-      _userLng = pos.longitude;
-    }
-
     final allSpots = await ApiService.getSpots();
     for (var spot in allSpots) {
       spot.distanceMeters = LocationService.calculateDistanceMeters(
@@ -57,6 +51,22 @@ class _NearbyScreenState extends State<NearbyScreen> {
     }
     allSpots.sort((a, b) => (a.distanceMeters ?? 0).compareTo(b.distanceMeters ?? 0));
     if (mounted) setState(() { _nearbySpots = allSpots; _isLoading = false; });
+
+    try {
+      final pos = await LocationService.getCurrentPosition();
+      if (pos != null && mounted) {
+        _userLat = pos.latitude;
+        _userLng = pos.longitude;
+        for (var s in _nearbySpots) {
+          s.distanceMeters = LocationService.calculateDistanceMeters(
+            startLatitude: _userLat, startLongitude: _userLng,
+            endLatitude: s.latitude, endLongitude: s.longitude,
+          );
+        }
+        _nearbySpots.sort((a, b) => (a.distanceMeters ?? 0).compareTo(b.distanceMeters ?? 0));
+        setState(() {});
+      }
+    } catch (_) {}
   }
 
   List<SpotModel> _getFilteredSpots() {
