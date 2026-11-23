@@ -15,10 +15,7 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? subtitle;
   final Widget? trailingBadge;
-  final VoidCallback? onBack;
-  final VoidCallback? onActionAdd;
-  final VoidCallback? onActionBookmark;
-  final VoidCallback? onActionShare;
+  final VoidCallback? onBack, onActionAdd, onActionBookmark, onActionShare;
   final bool isBookmarked;
 
   const TopAppBar({
@@ -37,26 +34,13 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(64);
 
-  Widget _buildCircularButton({
-    required Widget child,
-    required VoidCallback? onTap,
-    Color? borderColor,
-  }) {
+  Widget _buildCircularButton({required Widget child, required VoidCallback? onTap, Color? borderColor}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(22),
       child: Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: _TopBarColors.surface,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: borderColor ?? _TopBarColors.border,
-            width: 1.0,
-          ),
-        ),
+        width: 44, height: 44, alignment: Alignment.center,
+        decoration: BoxDecoration(color: _TopBarColors.surface, shape: BoxShape.circle, border: Border.all(color: borderColor ?? _TopBarColors.border)),
         child: child,
       ),
     );
@@ -69,7 +53,6 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: Container(
         height: preferredSize.height,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        color: Colors.transparent,
         alignment: Alignment.center,
         child: _buildContent(context),
       ),
@@ -81,60 +64,28 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
       case TopAppBarVariant.homeHeader:
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontFamily: 'Plus Jakarta Sans',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: _TopBarColors.textPrimary,
-                    ),
-                  ),
+                  Text(title, style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 18, fontWeight: FontWeight.w700, color: _TopBarColors.textPrimary)),
                   const SizedBox(height: 2),
-                  Text(
-                    subtitle ?? 'Sistem Informasi • UPN Veteran',
-                    style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: _TopBarColors.textSecondary,
-                    ),
-                  ),
+                  Text(subtitle ?? 'Sistem Informasi • UPN Veteran', style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: _TopBarColors.textSecondary)),
                 ],
               ),
             ),
             InkWell(
-              onTap: onActionAdd,
-              borderRadius: BorderRadius.circular(8),
+              onTap: onActionAdd, borderRadius: BorderRadius.circular(8),
               child: Container(
-                height: 44,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: _TopBarColors.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: _TopBarColors.border, width: 1.0),
-                ),
+                height: 44, padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: _TopBarColors.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: _TopBarColors.border)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     StudySpotSvgIcons.getIcon(AppIconType.plus, size: 16),
                     const SizedBox(width: 6),
-                    const Text(
-                      'Tambah',
-                      style: TextStyle(
-                        fontFamily: 'Plus Jakarta Sans',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _TopBarColors.textPrimary,
-                      ),
-                    ),
+                    const Text('Tambah', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),
@@ -145,21 +96,9 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
       case TopAppBarVariant.detailActions:
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _buildCircularButton(
-              onTap: onBack ?? () => Navigator.maybePop(context),
-              child: StudySpotSvgIcons.getIcon(AppIconType.arrowLeft, size: 20),
-            ),
-            Text(
-              title.isNotEmpty ? title : 'Rincian Tempat',
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontSize: 16.5,
-                fontWeight: FontWeight.w700,
-                color: _TopBarColors.textPrimary,
-              ),
-            ),
+            _buildCircularButton(onTap: onBack ?? () => Navigator.maybePop(context), child: StudySpotSvgIcons.getIcon(AppIconType.arrowLeft, size: 20)),
+            Text(title.isNotEmpty ? title : 'Rincian Tempat', style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16.5, fontWeight: FontWeight.w700)),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -168,18 +107,14 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
                     onTap: onActionBookmark,
                     borderColor: isBookmarked ? const Color(0xFF143D2B) : null,
                     child: StudySpotSvgIcons.getIcon(
-                      AppIconType.bookmark,
-                      size: 20,
+                      AppIconType.bookmark, size: 20,
                       color: isBookmarked ? const Color(0xFF143D2B) : null,
                       fillColor: isBookmarked ? const Color(0xFF143D2B) : null,
                     ),
                   ),
                   const SizedBox(width: 8),
                 ],
-                _buildCircularButton(
-                  onTap: onActionShare,
-                  child: StudySpotSvgIcons.getIcon(AppIconType.share2, size: 20),
-                ),
+                _buildCircularButton(onTap: onActionShare, child: StudySpotSvgIcons.getIcon(AppIconType.share2, size: 20)),
               ],
             ),
           ],
@@ -188,24 +123,10 @@ class TopAppBar extends StatelessWidget implements PreferredSizeWidget {
       case TopAppBarVariant.standardBack:
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _buildCircularButton(
-              onTap: onBack ?? () => Navigator.maybePop(context),
-              child: StudySpotSvgIcons.getIcon(AppIconType.arrowLeft, size: 20),
-            ),
+            _buildCircularButton(onTap: onBack ?? () => Navigator.maybePop(context), child: StudySpotSvgIcons.getIcon(AppIconType.arrowLeft, size: 20)),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontFamily: 'Plus Jakarta Sans',
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w700,
-                  color: _TopBarColors.textPrimary,
-                ),
-              ),
-            ),
+            Expanded(child: Text(title, style: const TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 16.5, fontWeight: FontWeight.w700))),
             if (trailingBadge != null) trailingBadge!,
           ],
         );
