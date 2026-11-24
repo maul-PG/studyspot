@@ -7,12 +7,9 @@ import '../icons/studyspot_svg_icons.dart';
 import 'architectural_grid_painter.dart';
 
 class _SpotCardColors {
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color borderDefault = Color(0xFFD8DCD6);
-  static const Color nearbyBorder = Color(0xFF143D2B);
-  static const Color gridBg = Color(0xFFF9FAF8);
-  static const Color gridLine = Color(0xFFE4E7E2);
-  static const Color textPrimary = Color(0xFF111412);
+  static const Color surface = Color(0xFFFFFFFF), borderDefault = Color(0xFFD8DCD6);
+  static const Color nearbyBorder = Color(0xFF143D2B), gridBg = Color(0xFFF9FAF8);
+  static const Color gridLine = Color(0xFFE4E7E2), textPrimary = Color(0xFF111412);
   static const Color textSecondary = Color(0xFF525954);
 }
 
@@ -80,6 +77,11 @@ class _SpotCardState extends State<SpotCard> {
           Container(
             color: _SpotCardColors.gridBg,
             child: const CustomPaint(painter: ArchitecturalGridPainter(lineColor: _SpotCardColors.gridLine)),
+          ),
+          Image.asset(
+            'assets/images/spots/spot_${widget.spot.id}.webp',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
           if (imgUrl.isNotEmpty)
             Image.network(

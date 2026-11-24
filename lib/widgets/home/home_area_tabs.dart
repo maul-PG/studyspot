@@ -10,6 +10,7 @@ class HomeAreaTabs extends StatelessWidget {
     'Seturan & Babarsari',
     'Kaliurang',
     'Kota Jogja',
+    'Bantul',
   ];
 
   const HomeAreaTabs({

@@ -79,6 +79,11 @@ class HomeHeroCarousel extends StatelessWidget {
                           fit: StackFit.expand,
                           children: [
                             Container(color: const Color(0xFFF0F2ED)),
+                            Image.asset(
+                              'assets/images/spots/spot_${spot.id}.webp',
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                            ),
                             if (spot.imageUrl.isNotEmpty)
                               Image.network(
                                 ApiService.resolveImageUrl(spot.imageUrl.split(',').first.trim()),

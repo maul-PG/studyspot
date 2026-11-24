@@ -4,11 +4,13 @@ import '../badges/crowd_badge.dart';
 import '../cards/architectural_grid_painter.dart';
 
 class DetailHeroHeader extends StatelessWidget {
+  final int? spotId;
   final String crowdStatus;
   final String? imageUrl;
 
   const DetailHeroHeader({
     super.key,
+    this.spotId,
     required this.crowdStatus,
     this.imageUrl,
   });
@@ -27,6 +29,12 @@ class DetailHeroHeader extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const CustomPaint(painter: ArchitecturalGridPainter()),
+          if (spotId != null)
+            Image.asset(
+              'assets/images/spots/spot_$spotId.webp',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
           if (imageUrl != null && imageUrl!.isNotEmpty)
             Image.network(
               ApiService.resolveImageUrl(imageUrl!.split(',').first.trim()),

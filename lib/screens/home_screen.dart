@@ -65,7 +65,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final q = _searchCtrl.text.trim().toLowerCase();
     return _spots.where((s) {
       if (q.isNotEmpty && !s.name.toLowerCase().contains(q) && !s.address.toLowerCase().contains(q)) return false;
-      if (_selectedArea != 'Semua' && !s.area.toLowerCase().contains(_selectedArea.toLowerCase())) return false;
+      if (_selectedArea != 'Semua') {
+        final target = _selectedArea.toLowerCase();
+        final spotArea = s.area.toLowerCase();
+        final match = spotArea.contains(target) || target.contains(spotArea) ||
+            (target.contains('seturan') && (spotArea.contains('seturan') || spotArea.contains('babarsari')));
+        if (!match) return false;
+      }
       if (_smartFilter == 'sepi' && s.crowdStatus.toLowerCase() != 'sepi') return false;
       if (_smartFilter == 'colokan' && !s.powerOutlets.toLowerCase().contains('meja')) return false;
       if (_smartFilter == 'wifi' && !(s.wifiSpeed.contains('8') || s.wifiSpeed.contains('10') || s.wifiSpeed.contains('50'))) return false;
