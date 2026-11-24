@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import '../models/spot_model.dart';
 import '../models/review_model.dart';
 import '../models/user_model.dart';
@@ -22,21 +23,14 @@ class ApiService {
     for (final base in _bases) {
       try {
         final uri = Uri.parse('$base$path').replace(queryParameters: query?.isEmpty ?? true ? null : query);
-        http.Response res;
-        if (method == 'GET') {
-          res = await http.get(uri, headers: headers).timeout(const Duration(seconds: 4));
-        } else if (method == 'POST') {
-          res = await http.post(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4));
-        } else if (method == 'PATCH') {
-          res = await http.patch(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4));
-        } else if (method == 'PUT') {
-          res = await http.put(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4));
-        } else {
-          continue;
-        }
-        if (res.statusCode >= 200 && res.statusCode < 500) {
-          return res;
-        }
+        final res = switch (method) {
+          'GET' => await http.get(uri, headers: headers).timeout(const Duration(seconds: 4)),
+          'POST' => await http.post(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
+          'PATCH' => await http.patch(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
+          'PUT' => await http.put(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
+          _ => null,
+        };
+        if (res != null && res.statusCode >= 200 && res.statusCode < 500) return res;
       } catch (_) {}
     }
     return null;
@@ -156,6 +150,32 @@ class ApiService {
     };
     final res = await _request('PATCH', '/spots/$spotId/crowd', body: body);
     return res != null && jsonDecode(res.body)['success'] == true;
+  }
+
+  static String resolveImageUrl(String url) {
+    if (url.isEmpty) return '';
+    if (url.startsWith('http://') || url.startsWith('https://')) return url;
+    final base = _bases.first.replaceAll('/api', '');
+    return '$base$url';
+  }
+
+  static Future<List<String>> uploadPhotos(List<XFile> files) async {
+    if (files.isEmpty) return [];
+    try {
+      final base64List = <String>[];
+      for (final f in files) {
+        final bytes = await f.readAsBytes();
+        base64List.add('data:image/jpeg;base64,${base64Encode(bytes)}');
+      }
+      final res = await _request('POST', '/spots/upload', body: {'images': base64List});
+      if (res != null && res.statusCode == 200) {
+        final json = jsonDecode(res.body);
+        if (json['success'] == true && json['data']?['urls'] is List) {
+          return List<String>.from(json['data']['urls']);
+        }
+      }
+    } catch (_) {}
+    return [];
   }
 
   static Future<bool> addReview(int spotId, ReviewModel review, {int? userId}) async {

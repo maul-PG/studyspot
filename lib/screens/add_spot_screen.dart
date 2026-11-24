@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../models/spot_model.dart';
 import '../../services/api_service.dart';
 import '../../services/location_service.dart';
@@ -8,6 +9,7 @@ import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/inputs/app_text_field.dart';
 import '../../widgets/inputs/filter_chip_item.dart';
+import '../../widgets/inputs/multi_image_picker_field.dart';
 import '../../widgets/navigation/top_app_bar.dart';
 
 class _AddSpotColors {
@@ -30,7 +32,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
   final _lng = TextEditingController(text: '110.38914');
   final _wifi = TextEditingController(text: '85 Mbps (Terverifikasi)');
   final _outlets = TextEditingController(text: 'Tiap Meja');
-  final _img = TextEditingController(text: 'https://images.unsplash.com/photo-cafe-jogja');
+  final List<XFile> _images = [];
   String _cat = 'Coworking';
   bool _loadingGps = false, _loadingSpeed = false, _submitting = false;
 
@@ -53,6 +55,11 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
     final name = _name.text.trim();
     if (name.isEmpty) return;
     setState(() => _submitting = true);
+    String imgUrl = '/public/spots/spot_59.webp';
+    if (_images.isNotEmpty) {
+      final uploaded = await ApiService.uploadPhotos(_images);
+      if (uploaded.isNotEmpty) imgUrl = uploaded.join(',');
+    }
     final spot = SpotModel(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       name: name, category: _cat, address: _address.text.trim(),
@@ -60,7 +67,7 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
       latitude: double.tryParse(_lat.text) ?? -7.77123,
       longitude: double.tryParse(_lng.text) ?? 110.38914,
       wifiSpeed: _wifi.text.trim(), powerOutlets: _outlets.text.trim(),
-      imageUrl: _img.text.trim(),
+      imageUrl: imgUrl,
     );
     await ApiService.addSpot(spot);
     await NotificationService.showInstantNotification(
@@ -149,7 +156,13 @@ class _AddSpotScreenState extends State<AddSpotScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            AppTextField(label: 'URL Foto Tempat', controller: _img),
+            MultiImagePickerField(
+              images: _images,
+              onImagesChanged: (imgs) => setState(() {
+                _images.clear();
+                _images.addAll(imgs);
+              }),
+            ),
             const SizedBox(height: 24),
             AppButton(text: 'Simpan Tempat', isLoading: _submitting, onPressed: _handleSave),
             const SizedBox(height: 20),

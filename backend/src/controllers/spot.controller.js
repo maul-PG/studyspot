@@ -1,4 +1,5 @@
 const spotService = require("../services/spot.service");
+const { saveBase64Images } = require("../utils/upload.util");
 const { success, error } = require("../utils/response.util");
 
 const getAllSpots = async (req, res) => {
@@ -88,10 +89,26 @@ const addReview = async (req, res) => {
   }
 };
 
+const uploadSpotPhotos = async (req, res) => {
+  try {
+    const { images } = req.body;
+    if (!images || !Array.isArray(images) || images.length === 0) {
+      return error(res, "Pilih minimal 1 gambar (maksimal 5).", 400);
+    }
+
+    const urls = await saveBase64Images(images.slice(0, 5));
+    return success(res, { urls }, "Foto tempat berhasil diunggah.");
+  } catch (err) {
+    console.error("Upload Photos Error:", err);
+    return error(res, "Kesalahan server saat mengunggah foto.");
+  }
+};
+
 module.exports = {
   getAllSpots,
   getSpotById,
   createSpot,
   updateCrowdStatus,
   addReview,
+  uploadSpotPhotos,
 };

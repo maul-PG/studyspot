@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/api_service.dart';
 import '../badges/crowd_badge.dart';
 import '../cards/architectural_grid_painter.dart';
 
@@ -28,7 +29,7 @@ class DetailHeroHeader extends StatelessWidget {
           const CustomPaint(painter: ArchitecturalGridPainter()),
           if (imageUrl != null && imageUrl!.isNotEmpty)
             Image.network(
-              imageUrl!,
+              ApiService.resolveImageUrl(imageUrl!.split(',').first.trim()),
               fit: BoxFit.cover,
               cacheWidth: 800,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),

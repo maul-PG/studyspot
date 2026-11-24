@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/spot_model.dart';
+import '../../services/api_service.dart';
 import '../badges/crowd_badge.dart';
 import '../badges/spec_tag.dart';
 import '../icons/studyspot_svg_icons.dart';
@@ -67,6 +68,9 @@ class _SpotCardState extends State<SpotCard> {
   }
 
   Widget _buildHeader() {
+    final rawImg = widget.spot.imageUrl.split(',').first.trim();
+    final imgUrl = ApiService.resolveImageUrl(rawImg);
+
     return SizedBox(
       height: 156,
       width: double.infinity,
@@ -77,14 +81,13 @@ class _SpotCardState extends State<SpotCard> {
             color: _SpotCardColors.gridBg,
             child: const CustomPaint(painter: ArchitecturalGridPainter(lineColor: _SpotCardColors.gridLine)),
           ),
-          if (widget.spot.imageUrl.isNotEmpty)
+          if (imgUrl.isNotEmpty)
             Image.network(
-              widget.spot.imageUrl,
+              imgUrl,
               fit: BoxFit.cover,
               gaplessPlayback: true,
               cacheWidth: 600,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              loadingBuilder: (ctx, child, progress) => progress == null ? child : const SizedBox.shrink(),
             ),
           Container(
             decoration: const BoxDecoration(

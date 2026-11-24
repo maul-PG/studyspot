@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/spot_model.dart';
+import '../../services/api_service.dart';
 import '../badges/crowd_badge.dart';
 import '../icons/studyspot_svg_icons.dart';
 
@@ -80,7 +81,7 @@ class HomeHeroCarousel extends StatelessWidget {
                             Container(color: const Color(0xFFF0F2ED)),
                             if (spot.imageUrl.isNotEmpty)
                               Image.network(
-                                spot.imageUrl,
+                                ApiService.resolveImageUrl(spot.imageUrl.split(',').first.trim()),
                                 fit: BoxFit.cover,
                                 gaplessPlayback: true,
                                 cacheWidth: 500,

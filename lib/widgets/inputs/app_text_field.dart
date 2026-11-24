@@ -28,21 +28,10 @@ class AppTextField extends StatefulWidget {
   final VoidCallback? onTap;
 
   const AppTextField({
-    super.key,
-    this.label,
-    this.labelTrailing,
-    this.hint,
-    this.controller,
-    this.isPassword = false,
-    this.isReadOnly = false,
-    this.isError = false,
-    this.errorText,
-    this.maxLines = 1,
-    this.prefixIcon,
-    this.suffixIcon,
-    this.onChanged,
-    this.keyboardType,
-    this.onTap,
+    super.key, this.label, this.labelTrailing, this.hint, this.controller,
+    this.isPassword = false, this.isReadOnly = false, this.isError = false,
+    this.errorText, this.maxLines = 1, this.prefixIcon, this.suffixIcon,
+    this.onChanged, this.keyboardType, this.onTap,
   });
 
   @override
