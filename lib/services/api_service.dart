@@ -24,10 +24,10 @@ class ApiService {
       try {
         final uri = Uri.parse('$base$path').replace(queryParameters: query?.isEmpty ?? true ? null : query);
         final res = switch (method) {
-          'GET' => await http.get(uri, headers: headers).timeout(const Duration(seconds: 4)),
-          'POST' => await http.post(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
-          'PATCH' => await http.patch(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
-          'PUT' => await http.put(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 4)),
+          'GET' => await http.get(uri, headers: headers).timeout(const Duration(seconds: 15)),
+          'POST' => await http.post(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 15)),
+          'PATCH' => await http.patch(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 15)),
+          'PUT' => await http.put(uri, headers: headers, body: jsonEncode(body)).timeout(const Duration(seconds: 15)),
           _ => null,
         };
         if (res != null && res.statusCode >= 200 && res.statusCode < 500) return res;

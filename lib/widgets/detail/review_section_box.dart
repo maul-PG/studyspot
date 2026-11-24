@@ -29,6 +29,7 @@ class _ReviewSectionBoxState extends State<ReviewSectionBox> {
   final TextEditingController _commentController = TextEditingController();
   double _selectedRating = 5.0;
   bool _isSubmitting = false;
+  bool _isExpanded = false;
 
   @override
   void dispose() {
@@ -37,17 +38,22 @@ class _ReviewSectionBoxState extends State<ReviewSectionBox> {
   }
 
   Future<void> _handlePost() async {
+    if (_isSubmitting) return;
     final comment = _commentController.text.trim();
     if (comment.isEmpty) return;
 
     setState(() => _isSubmitting = true);
     await widget.onSubmitReview(_selectedRating, comment);
     _commentController.clear();
-    setState(() => _isSubmitting = false);
+    if (mounted) setState(() { _isSubmitting = false; _isExpanded = true; });
   }
 
   @override
   Widget build(BuildContext context) {
+    final total = widget.reviews.length;
+    final visibleReviews = _isExpanded || total <= 2
+        ? widget.reviews
+        : widget.reviews.take(2).toList();
     return Container(
       decoration: BoxDecoration(
         color: _ReviewBoxColors.surface,
@@ -137,11 +143,47 @@ class _ReviewSectionBoxState extends State<ReviewSectionBox> {
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: widget.reviews.length,
+              itemCount: visibleReviews.length,
               itemBuilder: (context, index) {
-                return StudentReviewCard(review: widget.reviews[index]);
+                return StudentReviewCard(review: visibleReviews[index]);
               },
             ),
+            if (total > 2) ...[
+              const SizedBox(height: 8),
+              InkWell(
+                onTap: () => setState(() => _isExpanded = !_isExpanded),
+                borderRadius: BorderRadius.circular(8),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF2F4F0),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: _ReviewBoxColors.border),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _isExpanded ? 'Sembunyikan Sebagian Ulasan' : 'Lihat Selengkapnya ($total Ulasan)',
+                        style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF155E38),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                        size: 18,
+                        color: const Color(0xFF155E38),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),

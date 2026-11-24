@@ -14,6 +14,22 @@ const registerUser = async (data) => {
   });
 
   if (existing) {
+    if (!existing.isVerified) {
+      const otpCode = generateOtp();
+      await prisma.user.update({
+        where: { id: existing.id },
+        data: { otpCode, otpExpiresAt: getExpiry() },
+      });
+      mailer.sendRegistrationOtp(existing.email, otpCode, existing.name).catch(() => {});
+      return {
+        id: existing.id,
+        name: existing.name,
+        nim: existing.nim,
+        prodi: existing.prodi,
+        email: existing.email,
+        username: existing.username,
+      };
+    }
     const field = existing.username === username ? "Username" : existing.email === email ? "Email" : "NIM";
     const err = new Error(`${field} sudah terdaftar.`);
     err.statusCode = 409;
@@ -38,7 +54,7 @@ const registerUser = async (data) => {
     select: { id: true, name: true, nim: true, prodi: true, email: true, username: true },
   });
 
-  await mailer.sendRegistrationOtp(email, otpCode, name);
+  mailer.sendRegistrationOtp(email, otpCode, name).catch(() => {});
   return user;
 };
 
@@ -72,7 +88,7 @@ const resendUserOtp = async (email) => {
 
   const otpCode = generateOtp();
   await prisma.user.update({ where: { email }, data: { otpCode, otpExpiresAt: getExpiry() } });
-  await mailer.sendRegistrationOtp(email, otpCode, user.name);
+  mailer.sendRegistrationOtp(email, otpCode, user.name).catch(() => {});
 };
 
 const authenticateUser = async (username, password) => {
@@ -140,7 +156,7 @@ const requestPasswordReset = async (identifier) => {
 
   const otpCode = generateOtp();
   await prisma.user.update({ where: { id: user.id }, data: { otpCode, otpExpiresAt: getExpiry() } });
-  await mailer.sendPasswordResetOtp(user.email, otpCode, user.name);
+  mailer.sendPasswordResetOtp(user.email, otpCode, user.name).catch(() => {});
   return { email: user.email };
 };
 

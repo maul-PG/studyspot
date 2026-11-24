@@ -5,7 +5,6 @@ import '../../models/user_model.dart';
 import '../../services/session_service.dart';
 import '../../widgets/inputs/app_button.dart';
 import '../../widgets/modals/confirmation_modal.dart';
-import '../../widgets/profile/profile_notification_panel.dart';
 import '../../widgets/profile/profile_security_card.dart';
 import 'auth/login_screen.dart';
 import 'edit_profile_screen.dart';
@@ -105,8 +104,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            const ProfileNotificationPanel(),
             const SizedBox(height: 12),
             Row(
               children: [

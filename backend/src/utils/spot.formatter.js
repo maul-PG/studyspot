@@ -37,6 +37,8 @@ const formatSpotDetail = (spot) => {
     rating: r.rating,
     comment: r.comment,
     createdAt: r.createdAt,
+    authorName: r.user?.name || "Mahasiswa",
+    authorNim: r.user?.nim || "",
     userName: r.user?.name || "Mahasiswa",
     userNim: r.user?.nim || "",
   }));
