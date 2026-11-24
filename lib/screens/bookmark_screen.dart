@@ -9,8 +9,6 @@ import 'detail_screen.dart';
 
 class _BookmarkColors {
   static const Color canvas = Color(0xFFF2F4F0);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFD8DCD6);
   static const Color textPrimary = Color(0xFF111412);
   static const Color textSecondary = Color(0xFF525954);
   static const Color tagBg = Color(0xFFE3F2E9);
@@ -93,35 +91,17 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
                         children: [
                           StudySpotSvgIcons.getIcon(AppIconType.bookmark, size: 14, color: _BookmarkColors.tagText),
                           const SizedBox(width: 4),
-                          Text('${bookmarks.length} di Hive', style: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: _BookmarkColors.tagText)),
+                          Text('${bookmarks.length} Tersimpan', style: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: _BookmarkColors.tagText)),
                         ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: _BookmarkColors.surface, borderRadius: BorderRadius.circular(8), border: Border.all(color: _BookmarkColors.border)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      StudySpotSvgIcons.getIcon(AppIconType.alertCircle, size: 18, color: _BookmarkColors.textSecondary),
-                      const SizedBox(width: 8),
-                      const Expanded(
-                        child: Text(
-                          'Data di halaman ini dirender menggunakan ValueListenableBuilder dari Hive Box lokal dan tetap aktif tanpa internet.',
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: _BookmarkColors.textSecondary, height: 1.4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: 14),
                 if (bookmarks.isEmpty)
                   Container(
                     padding: const EdgeInsets.all(32), alignment: Alignment.center,
-                    child: const Text('Belum ada tempat favorit tersimpan di Hive.', style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _BookmarkColors.textSecondary)),
+                    child: const Text('Belum ada tempat favorit tersimpan.', style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: _BookmarkColors.textSecondary)),
                   )
                 else
                   ...List.generate(bookmarks.length, (index) {

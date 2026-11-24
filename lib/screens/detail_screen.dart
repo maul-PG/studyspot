@@ -4,6 +4,7 @@ import '../../models/bookmark_spot.dart';
 import '../../models/review_model.dart';
 import '../../models/spot_model.dart';
 import '../../services/api_service.dart';
+import '../../services/session_service.dart';
 import '../../services/location_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/share_service.dart';
@@ -122,16 +123,26 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Future<void> _handleSubmitReview(double rating, String comment) async {
     if (_spot == null) return;
+    final currentUser = await SessionService.getCurrentUser();
     final newReview = ReviewModel(
       id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      authorName: "Rafi'i Maulana",
-      authorNim: '124240138',
+      authorName: currentUser?.name ?? 'Mahasiswa UPN',
+      authorNim: currentUser?.nim ?? '124240147',
       rating: rating,
       comment: comment,
       timeAgo: 'Baru saja',
     );
-    await ApiService.addReview(_spot!.id, newReview);
-    _loadSpot();
+    final ok = await ApiService.addReview(_spot!.id, newReview, userId: currentUser?.id);
+    await _loadSpot();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(ok ? 'Ulasan Anda berhasil dikirim!' : 'Gagal mengirim ulasan ke server.'),
+          backgroundColor: ok ? const Color(0xFF155E38) : const Color(0xFFBA1A1A),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
   }
 
   @override

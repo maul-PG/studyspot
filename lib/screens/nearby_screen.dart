@@ -102,11 +102,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           children: [
-            const Text('Lokasi Terdekat (LBS)',
+            const Text('Lokasi Terdekat',
               style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 20, fontWeight: FontWeight.w700, color: _NearbyColors.textPrimary)),
-            const SizedBox(height: 3),
-            const Text('Radius Sensor & Perhitungan Haversine • Modul VII',
-              style: TextStyle(fontFamily: 'Inter', fontSize: 12.5, color: _NearbyColors.textSecondary)),
             const SizedBox(height: 14),
             if (_isGpsError)
               FeedbackStateCard(type: FeedbackType.gpsPermissionError, onAction: _refreshLocation)

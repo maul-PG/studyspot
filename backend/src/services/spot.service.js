@@ -1,5 +1,18 @@
+const path = require("path");
 const prisma = require("../config/prisma");
 const { formatSpotSummary, formatSpotDetail } = require("../utils/spot.formatter");
+
+let _cachedSpots = null;
+const getFallbackSpots = () => {
+  if (!_cachedSpots) {
+    try {
+      _cachedSpots = require(path.join(__dirname, "../../data/spots_dataset.json"));
+    } catch (_) {
+      _cachedSpots = [];
+    }
+  }
+  return _cachedSpots;
+};
 
 const findSpots = async ({ category, search }) => {
   const where = {};
@@ -16,43 +29,64 @@ const findSpots = async ({ category, search }) => {
     ];
   }
 
-  const spots = await prisma.spot.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    include: {
-      reviews: { select: { rating: true } },
-      crowdReports: {
-        orderBy: { reportedAt: "desc" },
-        take: 1,
-        include: { user: { select: { name: true } } },
+  try {
+    const spots = await prisma.spot.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      include: {
+        reviews: { select: { rating: true } },
+        crowdReports: {
+          orderBy: { reportedAt: "desc" },
+          take: 1,
+          include: { user: { select: { name: true } } },
+        },
       },
-    },
-  });
-
-  return spots.map(formatSpotSummary);
+    });
+    const formatted = spots.map(formatSpotSummary);
+    if (formatted.length > 0 && !category && !search) _cachedSpots = formatted;
+    return formatted;
+  } catch (err) {
+    console.warn("Supabase query fallback to dataset:", err.message);
+    const fallback = getFallbackSpots();
+    return fallback.filter((s) => {
+      if (category && category !== "Semua" && s.category.toLowerCase() !== category.toLowerCase()) return false;
+      if (search && search.trim() !== "") {
+        const q = search.toLowerCase();
+        return (s.name || "").toLowerCase().includes(q) || (s.address || "").toLowerCase().includes(q) || (s.area || "").toLowerCase().includes(q);
+      }
+      return true;
+    });
+  }
 };
 
 const findSpotById = async (id) => {
-  const spot = await prisma.spot.findUnique({
-    where: { id },
-    include: {
-      reviews: {
-        orderBy: { createdAt: "desc" },
-        include: {
-          user: {
-            select: { id: true, name: true, nim: true, prodi: true, username: true },
+  try {
+    const spot = await prisma.spot.findUnique({
+      where: { id },
+      include: {
+        reviews: {
+          orderBy: { createdAt: "desc" },
+          include: {
+            user: {
+              select: { id: true, name: true, nim: true, prodi: true, username: true },
+            },
           },
         },
+        crowdReports: {
+          orderBy: { reportedAt: "desc" },
+          take: 1,
+          include: { user: { select: { name: true } } },
+        },
       },
-      crowdReports: {
-        orderBy: { reportedAt: "desc" },
-        take: 1,
-        include: { user: { select: { name: true } } },
-      },
-    },
-  });
+    });
 
-  return spot ? formatSpotDetail(spot) : null;
+    if (spot) return formatSpotDetail(spot);
+  } catch (err) {
+    console.warn("Supabase findSpotById fallback:", err.message);
+  }
+
+  const fallback = getFallbackSpots().find((s) => s.id === id);
+  return fallback || null;
 };
 
 const createSpotRecord = async (payload) => {
@@ -88,12 +122,18 @@ const updateSpotCrowd = async (id, status, userId, wifiSpeedMeasured) => {
     data: updateData,
   });
 
+  let validUserId = null;
+  if (userId) {
+    const user = await prisma.user.findUnique({ where: { id: parseInt(userId, 10) } });
+    if (user) validUserId = user.id;
+  }
+
   await prisma.crowdReport.create({
     data: {
       spotId: id,
       status,
       wifiSpeedMeasured: wifiSpeedMeasured || null,
-      userId: userId ? parseInt(userId, 10) : null,
+      userId: validUserId,
     },
   });
 
@@ -101,10 +141,39 @@ const updateSpotCrowd = async (id, status, userId, wifiSpeedMeasured) => {
 };
 
 const createSpotReview = async (spotId, userId, rating, comment) => {
+  let validUserId = null;
+  if (userId) {
+    const user = await prisma.user.findUnique({ where: { id: parseInt(userId, 10) } });
+    if (user) {
+      validUserId = user.id;
+    } else {
+      const fallbackUser = await prisma.user.findFirst();
+      if (fallbackUser) validUserId = fallbackUser.id;
+    }
+  } else {
+    const fallbackUser = await prisma.user.findFirst();
+    if (fallbackUser) validUserId = fallbackUser.id;
+  }
+
+  const recent = await prisma.review.findFirst({
+    where: {
+      spotId,
+      userId: validUserId,
+      comment: comment.trim(),
+      createdAt: { gte: new Date(Date.now() - 5000) },
+    },
+    include: {
+      user: {
+        select: { id: true, name: true, nim: true, prodi: true, username: true },
+      },
+    },
+  });
+  if (recent) return recent;
+
   return prisma.review.create({
     data: {
       spotId,
-      userId,
+      userId: validUserId,
       rating: Math.max(1, Math.min(5, rating)),
       comment: comment.trim(),
     },

@@ -90,7 +90,7 @@ class SessionService {
   }
 
   static final UserModel defaultUser = UserModel(
-    id: 1,
+    id: 5,
     name: "Rafi'i Maulana",
     nim: '124240138',
     prodi: 'Sistem Informasi',
@@ -100,7 +100,7 @@ class SessionService {
   );
 
   static final UserModel defaultSecondUser = UserModel(
-    id: 2,
+    id: 6,
     name: 'Juan Titisan',
     nim: '124240147',
     prodi: 'Sistem Informasi',
