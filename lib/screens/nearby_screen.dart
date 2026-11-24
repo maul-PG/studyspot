@@ -29,6 +29,8 @@ class NearbyScreen extends StatefulWidget {
 class _NearbyScreenState extends State<NearbyScreen> {
   double _userLat = LocationService.upnLat;
   double _userLng = LocationService.upnLng;
+  double _accuracy = 4.0;
+  String _currentZone = 'Condongcatur';
   final bool _isGpsError = false;
   bool _isLoading = false;
   String _selectedRadius = '< 500m Dekat';
@@ -37,6 +39,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
   @override
   void initState() {
     super.initState();
+    _currentZone = LocationService.resolveZoneName(_userLat, _userLng);
     _refreshLocation();
   }
 
@@ -50,6 +53,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
       );
     }
     allSpots.sort((a, b) => (a.distanceMeters ?? 0).compareTo(b.distanceMeters ?? 0));
+    _currentZone = LocationService.resolveZoneName(_userLat, _userLng);
     if (mounted) setState(() { _nearbySpots = allSpots; _isLoading = false; });
 
     try {
@@ -57,6 +61,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
       if (pos != null && mounted) {
         _userLat = pos.latitude;
         _userLng = pos.longitude;
+        _accuracy = pos.accuracy > 0 ? pos.accuracy : 4.0;
+        _currentZone = LocationService.resolveZoneName(_userLat, _userLng);
         for (var s in _nearbySpots) {
           s.distanceMeters = LocationService.calculateDistanceMeters(
             startLatitude: _userLat, startLongitude: _userLng,
@@ -65,6 +71,13 @@ class _NearbyScreenState extends State<NearbyScreen> {
         }
         _nearbySpots.sort((a, b) => (a.distanceMeters ?? 0).compareTo(b.distanceMeters ?? 0));
         setState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Lokasi GPS diperbarui: $_currentZone (±${_accuracy.round()}m)'),
+            duration: const Duration(seconds: 2),
+            backgroundColor: const Color(0xFF143D2B),
+          ),
+        );
       }
     } catch (_) {}
   }
@@ -108,7 +121,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
                         StudySpotSvgIcons.getIcon(AppIconType.mapPin, size: 18),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: Text('Posisi: ${_userLat.toStringAsFixed(5)}, ${_userLng.toStringAsFixed(5)} (Condongcatur • ±4m)',
+                          child: Text('Posisi: ${_userLat.toStringAsFixed(5)}, ${_userLng.toStringAsFixed(5)} ($_currentZone • ±${_accuracy.round()}m)',
                             style: const TextStyle(fontFamily: 'Inter', fontSize: 12.5, fontWeight: FontWeight.w600)),
                         ),
                       ],

@@ -8,10 +8,9 @@ import '../../services/session_service.dart';
 import '../../widgets/cards/spot_card.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/home/back_to_top_button.dart';
+import '../../widgets/home/home_action_row.dart';
 import '../../widgets/home/home_hero_carousel.dart';
 import '../../widgets/home/home_smart_filters.dart';
-import '../../widgets/home/interactive_map_sheet.dart';
-import '../../widgets/home/random_spot_dialog.dart';
 import '../../widgets/icons/studyspot_svg_icons.dart';
 import '../../widgets/inputs/app_text_field.dart';
 import '../../widgets/navigation/top_app_bar.dart';
@@ -93,39 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {});
   }
 
-  Widget _buildActionRow() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => RandomSpotDialog.show(context, _spots, _openDetail),
-              icon: StudySpotSvgIcons.getIcon(AppIconType.compass, size: 16, color: const Color(0xFF143D2B)),
-              label: const Text('Pilihkan Tempat', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF143D2B))),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white, side: const BorderSide(color: Color(0xFF143D2B)),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          OutlinedButton.icon(
-            onPressed: () => InteractiveMapSheet.show(context, _spots, _openDetail),
-            icon: StudySpotSvgIcons.getIcon(AppIconType.mapPin, size: 16, color: const Color(0xFF111412)),
-            label: const Text('Peta', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 12.5, fontWeight: FontWeight.w700, color: Color(0xFF111412))),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white, side: const BorderSide(color: Color(0xFFD8DCD6)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSearchTrigger() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
@@ -139,6 +105,19 @@ class _HomeScreenState extends State<HomeScreen> {
             isReadOnly: true,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFeedHeader(int count) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text('Jelajahi Semua Tempat', style: TextStyle(fontFamily: 'Plus Jakarta Sans', fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF111412))),
+          Text('$count tempat', style: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF525954))),
+        ],
       ),
     );
   }
@@ -166,14 +145,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
             : ListView.builder(
                 controller: _scrollCtrl,
-                itemCount: filtered.isEmpty ? 5 : filtered.length + 4,
+                itemCount: filtered.isEmpty ? 6 : filtered.length + 5,
                 itemBuilder: (context, i) {
                   if (i == 0) return _buildSearchTrigger();
-                  if (i == 1) return Padding(padding: const EdgeInsets.only(bottom: 12), child: _buildActionRow());
+                  if (i == 1) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeActionRow(spots: _spots, onSelectSpot: _openDetail));
                   if (i == 2) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeHeroCarousel(spots: _spots, onSelectSpot: _openDetail));
                   if (i == 3) return Padding(padding: const EdgeInsets.only(bottom: 8), child: HomeSmartFilters(activeFilter: _smartFilter, onFilterSelected: (f) => setState(() => _smartFilter = f)));
+                  if (i == 4) return _buildFeedHeader(filtered.length);
                   if (filtered.isEmpty) return FeedbackStateCard(type: FeedbackType.emptySearch, onAction: () => setState(() => _smartFilter = null));
-                  final spot = filtered[i - 4];
+                  final spot = filtered[i - 5];
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: SpotCard(

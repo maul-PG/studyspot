@@ -80,4 +80,29 @@ class LocationService {
       return '${km.toStringAsFixed(1)} km';
     }
   }
+
+  static String resolveZoneName(double lat, double lng) {
+    const zones = {
+      'Condongcatur': (-7.75982, 110.40915),
+      'Seturan & Babarsari': (-7.77800, 110.41300),
+      'Kota Jogja': (-7.78280, 110.37050),
+      'Kaliurang': (-7.69000, 110.41500),
+      'Bantul': (-7.83500, 110.34500),
+    };
+    String nearest = 'Condongcatur';
+    double minDistance = double.infinity;
+    for (final entry in zones.entries) {
+      final dist = calculateDistanceMeters(
+        startLatitude: lat,
+        startLongitude: lng,
+        endLatitude: entry.value.$1,
+        endLongitude: entry.value.$2,
+      );
+      if (dist < minDistance) {
+        minDistance = dist;
+        nearest = entry.key;
+      }
+    }
+    return nearest;
+  }
 }

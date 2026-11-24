@@ -84,14 +84,21 @@ class StudentReviewCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: const Color(0xFFFCD6A1)),
                 ),
-                child: Text(
-                  '★ ${review.rating.toStringAsFixed(1)}',
-                  style: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: _ReviewColors.starAmber,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star, size: 12, color: _ReviewColors.starAmber),
+                    const SizedBox(width: 3),
+                    Text(
+                      review.rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: _ReviewColors.starAmber,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

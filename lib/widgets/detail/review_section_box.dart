@@ -102,14 +102,10 @@ class _ReviewSectionBoxState extends State<ReviewSectionBox> {
                     onTap: () => setState(() => _selectedRating = starVal),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Text(
-                        '★',
-                        style: TextStyle(
-                          fontSize: 20,
-                          color: isFilled
-                              ? const Color(0xFF8C4700)
-                              : const Color(0xFFCCD1CC),
-                        ),
+                      child: Icon(
+                        Icons.star,
+                        size: 20,
+                        color: isFilled ? const Color(0xFF8C4700) : const Color(0xFFCCD1CC),
                       ),
                     ),
                   );
