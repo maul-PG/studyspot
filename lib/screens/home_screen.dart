@@ -8,7 +8,6 @@ import '../../services/session_service.dart';
 import '../../widgets/cards/spot_card.dart';
 import '../../widgets/feedback/feedback_state_card.dart';
 import '../../widgets/home/back_to_top_button.dart';
-import '../../widgets/home/home_area_tabs.dart';
 import '../../widgets/home/home_hero_carousel.dart';
 import '../../widgets/home/home_smart_filters.dart';
 import '../../widgets/home/interactive_map_sheet.dart';
@@ -18,6 +17,7 @@ import '../../widgets/inputs/app_text_field.dart';
 import '../../widgets/navigation/top_app_bar.dart';
 import 'add_spot_screen.dart';
 import 'detail_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onNavigateToTab;
@@ -28,12 +28,10 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final TextEditingController _searchCtrl = TextEditingController();
   final ScrollController _scrollCtrl = ScrollController();
   List<SpotModel> _spots = [];
   bool _isLoading = true, _showBackToTop = false;
   String? _smartFilter;
-  String _selectedArea = 'Semua';
   UserModel? _user;
   late final Box<BookmarkSpot> _bookmarkBox;
 
@@ -50,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    _searchCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
@@ -62,16 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   List<SpotModel> _getFiltered() {
-    final q = _searchCtrl.text.trim().toLowerCase();
     return _spots.where((s) {
-      if (q.isNotEmpty && !s.name.toLowerCase().contains(q) && !s.address.toLowerCase().contains(q)) return false;
-      if (_selectedArea != 'Semua') {
-        final target = _selectedArea.toLowerCase();
-        final spotArea = s.area.toLowerCase();
-        final match = spotArea.contains(target) || target.contains(spotArea) ||
-            (target.contains('seturan') && (spotArea.contains('seturan') || spotArea.contains('babarsari')));
-        if (!match) return false;
-      }
       if (_smartFilter == 'sepi' && s.crowdStatus.toLowerCase() != 'sepi') return false;
       if (_smartFilter == 'colokan' && !s.powerOutlets.toLowerCase().contains('meja')) return false;
       if (_smartFilter == 'wifi' && !(s.wifiSpeed.contains('8') || s.wifiSpeed.contains('10') || s.wifiSpeed.contains('50'))) return false;
@@ -82,6 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openDetail(int id) async {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => DetailScreen(spotId: id)));
+    _loadInitialData();
+  }
+
+  void _openSearch() async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => SearchScreen(allSpots: _spots)));
     _loadInitialData();
   }
 
@@ -133,6 +126,23 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildSearchTrigger() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+      child: InkWell(
+        onTap: _openSearch,
+        borderRadius: BorderRadius.circular(10),
+        child: IgnorePointer(
+          child: AppTextField(
+            hint: 'Cari kafe, Seturan, Condongcatur...',
+            prefixIcon: AppIconType.search,
+            isReadOnly: true,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final filtered = _getFiltered();
@@ -156,16 +166,23 @@ class _HomeScreenState extends State<HomeScreen> {
             ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
             : ListView.builder(
                 controller: _scrollCtrl,
-                itemCount: filtered.isEmpty ? 6 : filtered.length + 5,
+                itemCount: filtered.isEmpty ? 5 : filtered.length + 4,
                 itemBuilder: (context, i) {
-                  if (i == 0) return Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 10), child: AppTextField(controller: _searchCtrl, hint: 'Cari kafe, Seturan, Condongcatur...', prefixIcon: AppIconType.search, onChanged: (_) => setState(() {})));
+                  if (i == 0) return _buildSearchTrigger();
                   if (i == 1) return Padding(padding: const EdgeInsets.only(bottom: 12), child: _buildActionRow());
                   if (i == 2) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeHeroCarousel(spots: _spots, onSelectSpot: _openDetail));
                   if (i == 3) return Padding(padding: const EdgeInsets.only(bottom: 8), child: HomeSmartFilters(activeFilter: _smartFilter, onFilterSelected: (f) => setState(() => _smartFilter = f)));
-                  if (i == 4) return Padding(padding: const EdgeInsets.only(bottom: 12), child: HomeAreaTabs(selectedArea: _selectedArea, onAreaChanged: (a) => setState(() => _selectedArea = a)));
-                  if (filtered.isEmpty) return FeedbackStateCard(type: FeedbackType.emptySearch, onAction: () => setState(() { _searchCtrl.clear(); _smartFilter = null; _selectedArea = 'Semua'; }));
-                  final spot = filtered[i - 5];
-                  return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: SpotCard(spot: spot, isBookmarked: _bookmarkBox.values.any((b) => b.id == spot.id), onTap: () => _openDetail(spot.id), onBookmarkToggle: () => _toggleBookmark(spot)));
+                  if (filtered.isEmpty) return FeedbackStateCard(type: FeedbackType.emptySearch, onAction: () => setState(() => _smartFilter = null));
+                  final spot = filtered[i - 4];
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: SpotCard(
+                      spot: spot,
+                      isBookmarked: _bookmarkBox.values.any((b) => b.id == spot.id),
+                      onTap: () => _openDetail(spot.id),
+                      onBookmarkToggle: () => _toggleBookmark(spot),
+                    ),
+                  );
                 },
               ),
       ),

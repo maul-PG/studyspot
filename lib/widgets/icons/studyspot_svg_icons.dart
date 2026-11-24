@@ -6,7 +6,7 @@ enum AppIconType {
   car, mapPin, plus, search, x, arrowLeft, arrowUp, share2, edit2,
   trash2, logOut, bell, alertCircle, check, checkCircle,
   refreshCw, fingerprint, eye, eyeOff, mail, key, lock,
-  whatsapp, telegram, copy, camera, image
+  whatsapp, telegram, copy, camera, image, filter
 }
 
 class _IconColors {
@@ -50,6 +50,7 @@ class StudySpotSvgIcons {
     AppIconType.copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
     AppIconType.camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
     AppIconType.image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+    AppIconType.filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
   };
 
   static Widget getIcon(
