@@ -7,7 +7,7 @@ import '../models/user_model.dart';
 import 'session_service.dart';
 
 class ApiService {
-  static const List<String> _bases = ['http://10.0.2.2:3000/api', 'http://localhost:3000/api'];
+  static const List<String> _bases = ['http://10.0.2.2:3000/api', 'http://localhost:3000/api', 'http://192.168.18.236:3000/api'];
 
   static Future<Map<String, String>> _headers() async {
     final token = await SessionService.getToken();
